@@ -1,5 +1,7 @@
-name: Deploy blog to GitHub Pages
+name: Deploy site to GitHub Pages
 
+# 작업실 홈페이지. 빌드 없이 저장소 그대로 올린다.
+# 원본은 PC의 secure/homepage, `node tools/build.mjs`로 만든 dist/를 이 저장소에 복사해 올린다.
 on:
   push:
     branches: ["main"]
@@ -15,32 +17,15 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-          cache: "npm"
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Build site
-        run: npm run build
-
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: out
-
   deploy:
-    needs: build
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - uses: actions/checkout@v4
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
       - id: deployment
         uses: actions/deploy-pages@v4

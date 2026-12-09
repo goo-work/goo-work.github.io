@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>작업실</title>
+<meta name="description" content="게임, 앱, 영상을 만드는 곳">
+<meta property="og:title" content="작업실">
+<meta property="og:description" content="게임, 앱, 영상을 만드는 곳">
+<meta property="og:type" content="website">
+<!-- 공개 주소 https://goo-work.github.io (2026-12-10 정함) -->
+<meta property="og:image" content="https://goo-work.github.io/shared/og-home.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#100d0c">
+<link rel="icon" href="shared/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gasoek+One&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{--show:"Gasoek One","Malgun Gothic",sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{margin:0;display:flex;flex-direction:column;background:#100d0c;color:#fbf3e8;font:400 16px/1.5 "IBM Plex Sans KR","Malgun Gothic",sans-serif;word-break:keep-all}
+h1,h2,p,ul{margin:0;padding:0}
+ul{list-style:none}
+a{color:inherit;text-decoration:none}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding:18px clamp(20px,3vw,40px)}
+header img{width:40px}
+h1{font:400 30px/1 var(--show)}
+header p{color:#d5c8ba;font-size:17px}
+main{flex:1;display:grid;grid-template-columns:repeat(3,1fr);min-height:max(560px,calc(100svh - 76px))}
+.door{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;background:var(--g);color:var(--ink)}
+.door>.pic{position:absolute;z-index:-1;inset:0 0 225px 0;overflow:hidden}
+.pic img,.pic svg{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}
+.door:hover .pic img{transform:scale(1.03)}
+.pic::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,var(--g),transparent 38%)}
+.in{padding:0 clamp(20px,2.4vw,36px) 30px}
+.door h2{font:400 clamp(40px,4.6vw,68px)/1.05 var(--show);margin-bottom:8px}
+.door .sub{font-size:18px;font-weight:500}
+.door ul{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 20px}
+.door li a{position:relative;z-index:2;display:flex;align-items:center;gap:9px;min-height:44px;padding:4px 14px 4px 5px;border-radius:9px;background:var(--chip);font-weight:500}
+.door li a:hover{text-decoration:underline;text-underline-offset:4px}
+.door li img{width:34px;height:34px;border-radius:7px}
+.btn{display:inline-flex;align-items:center;min-height:52px;padding:0 26px;border-radius:8px;background:#ff6a3d;color:#1c0d08;font-weight:700;font-size:17px}
+/* 칸 어디를 눌러도 들어간다 */
+a.btn::after{content:"";position:absolute;inset:0;z-index:1}
+.door:hover a.btn{background:#ff8963}
+.btn.off{background:#55302c;color:#fff0e8}
+:focus-visible{outline:3px solid #ff6a3d;outline-offset:3px}
+.games{--g:#2b1611;--ink:#fbf3e8;--chip:#ffffff21}
+.games .pic img{object-position:50% 0}
+.apps{--g:#dfe6dc;--ink:#221a16;--chip:#fffdfa}
+.tube{--g:#7c1d1a;--ink:#fff3ea;--chip:#ffffff21}
+/* 세 칸의 제목 윗선과 버튼 아랫선을 맞춘다. 버튼 줄은 두 줄 기준 높이 */
+@media(min-width:621px){.door .in{display:flex;flex-direction:column;align-items:flex-start;min-height:calc(clamp(40px,4.6vw,68px)*1.05 + 8px + 27px + 132px + 52px + 30px)}.door .in .btn{margin-top:auto}.door ul{margin-bottom:20px}}
+@media(min-width:621px) and (max-width:1000px){.tube .in{min-height:0}}
+@media(max-width:1000px){main{grid-template-columns:1fr 1fr}.tube{grid-column:1/-1;min-height:330px}.door{min-height:640px}.door.tube{min-height:330px}.tube .pic{inset:0 0 0 46%}.tube .pic::after{background:linear-gradient(to right,var(--g),transparent 40%)}}
+@media(max-width:620px){main{display:block}.door{min-height:650px}.door h2{font-size:46px}.tube .pic{inset:0 0 180px 0}.door.tube{min-height:470px}.tube .pic::after{background:linear-gradient(to top,var(--g),transparent 38%)}}
+/* 글 칸 */
+.posts{background:#100d0c;padding:48px clamp(20px,3vw,40px) 56px}
+.posts .hd{display:flex;justify-content:space-between;align-items:baseline;gap:16px;max-width:1200px;margin:0 auto 18px}
+.posts h2{font:400 clamp(34px,3.6vw,48px)/1 var(--show)}
+.posts .hd a{color:#d5c8ba;font-weight:500}
+.posts .hd a:hover{color:#ff8963}
+.posts ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px;max-width:1200px;margin:0 auto}
+.posts li a{display:block;height:100%;padding:18px 20px;border:1px solid #ffffff24;border-radius:12px;transition:border-color .2s}
+.posts li a:hover{border-color:#ff6a3d}
+.posts time{font-size:14px;color:#b5a796}
+.posts b{display:block;font-size:19px;line-height:1.45;margin:2px 0 6px}
+.posts span{display:block;color:#d5c8ba;font-size:15px}
+.foot{display:flex;gap:18px;justify-content:center;padding:0 20px 40px;background:#100d0c;color:#b5a796;font-size:14px}
+.foot a:hover{color:#ff8963}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><img src="shared/logo.svg" alt=""><h1 id="name">작업실</h1><p id="tag">게임, 앱, 영상을 만드는 곳</p></header>
+<main>
+  <section class="door games"><div class="pic"><img src="games/img/ladle/tall.webp" alt=""></div>
+    <div class="in"><h2>게임</h2><p class="sub" id="gs"></p><ul id="gl"></ul><a class="btn" href="games/index.html">게임 보러 가기</a></div></section>
+  <section class="door apps"><div class="pic"><img src="apps/img/hanguksa/door.webp" alt=""></div>
+    <div class="in"><h2>앱·웹</h2><p class="sub" id="as"></p><ul id="al"></ul><a class="btn" href="apps/index.html">앱·웹 보러 가기</a></div></section>
+  <section class="door tube"><div class="pic"><svg viewBox="0 0 500 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <rect width="500" height="560" fill="#b8322a"/><circle cx="410" cy="90" r="190" fill="#d2503c"/>
+      <path d="M90 100h320a18 18 0 0 1 18 18v196a18 18 0 0 1-18 18H90a18 18 0 0 1-18-18V118a18 18 0 0 1 18-18z" fill="#2a100e"/><path d="M92 118h316v178H92z" fill="#f6d9b8"/>
+      <path d="M92 296v-46l74-62 58 48 66-76 118 92v44z" fill="#e2805a"/><circle cx="330" cy="160" r="22" fill="#fff6e6"/>
+      <circle cx="250" cy="207" r="46" fill="#2a100e"/><path d="M236 182v50l40-25z" fill="#fff6e6"/>
+      <path d="M72 332h356v10H72z" fill="#16090a"/>
+      <g><rect x="40" y="366" width="420" height="34" rx="6" fill="#8d231e"/><rect x="40" y="366" width="150" height="34" rx="6" fill="#f2bd6b"/><rect x="196" y="366" width="90" height="34" rx="6" fill="#a9dcc2"/><rect x="292" y="366" width="130" height="34" rx="6" fill="#f6d9b8"/>
+      <rect x="40" y="408" width="420" height="26" rx="6" fill="#8d231e"/><rect x="90" y="408" width="250" height="26" rx="6" fill="#86c8dd"/></g>
+      <path d="M232 356h16l-5 9v76h-6v-76z" fill="#fff6e6"/></svg></div>
+    <div class="in"><h2>유튜브</h2><p class="sub" id="ys" style="margin-bottom:20px"></p><span class="btn off" id="yb">채널 준비 중</span></div></section>
+</main>
+<section class="posts" aria-labelledby="ph"><div class="hd"><h2 id="ph">글</h2><a href="blog/index.html">모든 글 보기</a></div><ul id="pl"></ul></section>
+<footer class="foot"><span>작업실</span><a href="mailto:goowork40@gmail.com">문의</a></footer>
+<script src="home.js"></script>
+<script src="posts.js"></script>
+<script src="games/games.js"></script>
+<script>var LIST_GAMES = { site: window.SITE, items: window.GAMES }; window.SITE = window.GAMES = undefined;</script>
+<script src="apps/apps.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id), H = window.HOME;
+$('name').textContent = document.title = H.name;
+$('tag').textContent = H.tagline;
+const fill = (dir, l, sub, { site, items }) => {
+  if (!site || !items) return;
+  $(sub).textContent = site.tagline;
+  // 첫 화면에는 세 개까지만 보이고 나머지는 안에서 본다
+  // 바로 해 볼 수 있는 것부터
+  items = items.map((g, i) => [g, i]).sort((a, b) => !!b[0].live - !!a[0].live || a[1] - b[1]).map(p => p[0]);
+  $(l).append(...items.slice(0, 3).map(g => {
+    const li = document.createElement('li'), a = document.createElement('a'), i = new Image();
+    a.href = `${dir}/index.html#/item/${encodeURIComponent(g.id)}`;
+    i.src = `${dir}/${g.icon}`; i.alt = '';
+    a.append(i, g.title); li.append(a);
+    return li;
+  }));
+};
+fill('games', 'gl', 'gs', LIST_GAMES);
+fill('apps', 'al', 'as', { site: window.SITE, items: window.GAMES });
+// 글 칸: 최근 글부터
+const P = window.POSTS || [], d = s => { const [y, m, n] = s.split('-'); return `${y}년 ${+m}월 ${+n}일`; };
+if (!P.length) document.querySelector('.posts').remove();
+$('pl').append(...P.slice(0, 6).map(p => {
+  const li = document.createElement('li'), a = document.createElement('a'), t = document.createElement('time'), b = document.createElement('b'), s = document.createElement('span');
+  a.href = `blog/${encodeURIComponent(p.slug)}/index.html`; t.dateTime = p.date; t.textContent = d(p.date); b.textContent = p.title; s.textContent = p.description;
+  a.append(t, b, s); li.append(a); return li;
+}));
+$('ys').textContent = H.youtubeText;
+if (/^https:\/\//.test(H.youtube)) {
+  const a = document.createElement('a');
+  a.className = 'btn'; a.href = H.youtube; a.target = '_blank'; a.rel = 'noopener'; a.textContent = '채널 보러 가기';
+  $('yb').replaceWith(a);
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>연표 한 줄</title>
+<link rel="icon" href="../../../shared/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gasoek+One&family=IBM+Plex+Sans+KR:wght@500;700&display=swap">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:#efe6d4;color:#2a211b;font:500 16px/1.5 "IBM Plex Sans KR","Malgun Gothic",sans-serif;word-break:keep-all}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #b8432f;outline-offset:3px}
+.top{position:sticky;top:0;z-index:5;background:#efe6d4f2;backdrop-filter:blur(6px);border-bottom:2px solid #2a211b;padding:max(12px,env(safe-area-inset-top)) 20px 14px}
+.bar{max-width:640px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.bar b{font:400 30px/1 "Gasoek One","Malgun Gothic",sans-serif}
+.bar small{display:block;font-size:13px;color:#6b5a4c}
+#hearts{display:flex;gap:6px}
+#hearts i{width:18px;height:18px;border-radius:50%;background:#b8432f}
+#hearts i.off{background:none;border:2px solid #2a211b55}
+.now{max-width:640px;margin:12px auto 0;display:flex;align-items:center;gap:14px}
+.now span{font-size:14px;color:#6b5a4c;white-space:nowrap}
+.card{flex:1;background:#fffaf0;border:2px solid #2a211b;border-radius:10px;padding:12px 16px;font-weight:700;font-size:18px;box-shadow:4px 4px 0 #2a211b}
+.card small{display:block;font-weight:500;font-size:14px;color:#6b5a4c}
+main{max-width:640px;margin:0 auto;padding:18px 20px 60px}
+ol{list-style:none;margin:0;padding:0}
+li.era{margin:14px 0 2px 56px;padding-left:16px;border-left:3px solid #2a211b;font-weight:700;font-size:13px;letter-spacing:.04em}
+li.era::after{content:"";display:inline-block;vertical-align:middle;margin-left:8px;width:40px;height:3px;background:var(--e)}
+li.era{color:var(--e)}
+li.ev{display:flex;gap:14px;align-items:baseline;padding:10px 0;border-left:3px solid #2a211b;margin-left:56px;padding-left:16px;position:relative}
+li.ev::before{content:"";position:absolute;left:-9px;top:17px;width:15px;height:15px;border-radius:50%;background:var(--e,#2a211b);border:3px solid #efe6d4;box-shadow:0 0 0 2px var(--e,#2a211b)}
+li.ev time{position:absolute;left:-72px;width:56px;text-align:right;font-weight:700;font-size:15px;top:11px}
+li.ev b{font-size:17px}
+li.ev small{display:block;font-weight:500;font-size:14px;color:#6b5a4c}
+li.ev.ok{animation:in .9s}
+li.ev.ok::before,li.ev.bad::before{animation:pop .45s}
+@keyframes pop{0%{transform:scale(.2)}60%{transform:scale(1.6)}100%{transform:scale(1)}}
+li.ev.bad{animation:badin 1.2s}
+@keyframes badin{from{background:#f3c9bf}to{background:transparent}}
+li.ev.bad::after{content:"틀림";position:absolute;right:0;top:12px;font-size:13px;font-weight:700;color:#fffaf0;background:#b8432f;border-radius:5px;padding:1px 8px}
+li.ev.bad b{color:#b8432f}
+@keyframes in{from{background:#d9ecc4}to{background:transparent}}
+li.gap{margin-left:56px;border-left:3px dashed #2a211b66;padding:4px 0 4px 16px}
+li.gap button{width:100%;min-height:40px;border:2px dashed #2a211b55;background:none;border-radius:8px;color:#6b5a4c;font-size:15px;text-align:left;padding:0 14px}
+li.gap button:hover{border-color:#b8432f;color:#b8432f;background:#fffaf0}
+.off li.gap{display:none}
+#say{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%);background:#2a211b;color:#fffaf0;padding:12px 20px;border-radius:10px;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none;text-align:center;max-width:90vw}
+#say.on{opacity:1}
+#say.ok{background:#3f7d63}
+#say.bad{background:#b8432f}
+.card.deal{animation:deal .35s cubic-bezier(.2,1.4,.5,1)}
+@keyframes deal{from{transform:translateY(-14px) rotate(-3deg);opacity:0}to{transform:none;opacity:1}}
+.shake{animation:shake .4s}
+@keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
+#streak{font-weight:700;color:#3f7d63;font-size:17px;transition:transform .2s}
+#streak.hot{color:#b8432f;transform:scale(1.15)}
+.right{display:flex;align-items:center;gap:12px}
+#snd{border:2px solid #2a211b;background:#fffaf0;border-radius:7px;padding:5px 10px;font-size:13px;font-weight:700}
+.miss{display:block;text-align:left;margin:16px 0 0;padding:12px 14px;background:#fffaf0;border:2px solid #2a211b;border-radius:8px;font-size:15px;max-height:30vh;overflow:auto}
+.miss b{display:block;margin-bottom:6px;color:#b8432f}
+.miss>span{display:block}
+.miss time{display:inline-block;min-width:56px;font-weight:700}
+.hint{display:block;margin-top:12px;font-size:14px;color:#6b5a4c}
+#panel{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:#2a211bd9;padding:20px}
+#panel[hidden]{display:none}
+#panel>div{max-width:440px;background:#efe6d4;border:2px solid #2a211b;border-radius:14px;padding:30px 26px;text-align:center;box-shadow:8px 8px 0 #b8432f}
+#panel h1{font:400 clamp(40px,10vmin,58px)/1.05 "Gasoek One","Malgun Gothic",sans-serif;margin:0 0 12px}
+#panel p{margin:0 0 20px}
+#go{font-weight:700;font-size:18px;color:#fffaf0;background:#b8432f;border:0;border-radius:8px;padding:16px 34px}
+#go:hover{background:#9c3525}
+.again{margin-left:10px;font-weight:700;font-size:15px;color:#fffaf0;background:#b8432f;border:0;border-radius:6px;padding:6px 14px}
+.src{font-size:13px;color:#6b5a4c;margin-top:14px!important}
+#tip{max-width:640px;margin:10px auto 0;font-size:15px;font-weight:700;color:#b8432f;min-height:1.5em;text-align:center}
+#tip.pulse{animation:tp 1.4s infinite}
+@keyframes tp{50%{opacity:.55}}
+/* PC: 가로 연표. 시간은 왼쪽에서 오른쪽으로 흐른다 */
+@media (min-width:900px){
+  body{display:flex;flex-direction:column;min-height:100vh}
+  .bar,.now,#tip{max-width:1100px}
+  .now{justify-content:center}
+  .card{flex:0 1 560px;font-size:22px;padding:16px 22px;text-align:center}
+  .card small{font-size:15px}
+  main{flex:1;max-width:none;width:100%;padding:24px 0 40px;display:flex;align-items:center}
+  ol{display:flex;align-items:flex-start;justify-content:safe center;width:100%;overflow-x:auto;padding:46px 48px 30px;scrollbar-color:#2a211b55 transparent}
+  li.ev{flex:0 0 160px;display:block;margin:0;border-left:0;border-top:3px solid #2a211b;padding:22px 12px 34px;text-align:center}
+  li.ev::before{left:50%;top:-10px;margin-left:-9px}
+  li.ev time{left:0;right:0;width:auto;top:-36px;text-align:center;font-size:16px}
+  li.ev b{display:block;font-size:17px;line-height:1.35}
+  li.ev small{margin-top:4px}
+  li.ev.bad::after{right:auto;left:50%;top:auto;bottom:4px;transform:translateX(-50%)}
+  li.gap{flex:0 0 auto;margin:0;border-left:0;border-top:3px dashed #2a211b66;padding:14px 6px 0}
+  li.gap button{width:64px;min-height:150px;text-align:center;padding:0 6px;font-size:14px}
+  li.era{flex:0 0 auto;align-self:stretch;margin:-40px 2px 0 10px;padding:0 0 0 8px;border-left:3px solid var(--e);writing-mode:vertical-rl;letter-spacing:.25em;font-size:14px}
+  li.era::after{display:none}
+  main{flex-direction:column;justify-content:center}
+  #mini{display:flex;gap:3px;width:min(86%,900px);margin:0 auto 6px}
+  #mini i{flex:1;height:12px;border-radius:3px;background:var(--e);opacity:.3;cursor:pointer;transition:opacity .2s}
+  #mini i.in{opacity:1}
+  #mini i.new{outline:2px solid #2a211b;outline-offset:2px}
+}
+@media (max-width:899px){#mini{display:none}}
+</style>
+</head>
+<body>
+<div class="top" id="top">
+  <div class="bar"><div><b id="score">0</b><small id="best"></small></div><span id="streak"></span><div class="right"><div id="hearts" role="img"></div><button id="snd"></button></div></div>
+  <div class="now"><span>놓을 사건</span><div class="card" id="card" aria-live="polite"></div></div>
+  <p id="tip" aria-live="polite"></p>
+</div>
+<main><div id="mini" aria-hidden="true"></div><ol id="line"></ol></main>
+<div id="say" aria-live="polite"></div>
+<div id="panel" hidden><div><h1 id="pt">연표 한 줄</h1><p id="pp">위에 나온 사건이 연표의 어디에 들어갈지 고르세요. 맞히면 1점, 세 번 틀리면 끝납니다. 놓을수록 칸이 촘촘해집니다.</p><button id="go">시작</button><p class="src">연도는 교과서에 실리는 해를 따랐습니다. 건국 연도처럼 기록으로 전해지는 해도 있습니다.</p></div></div>
+<script>
+{
+// [연도(기원전은 음수), 사건, 짧은 설명]
+const EV=[
+[-194,'위만 조선 성립','위만이 준왕을 몰아냄'],[-108,'고조선 멸망','한나라의 공격'],[-57,'신라 건국','박혁거세, 삼국사기 기록'],[-37,'고구려 건국','주몽, 삼국사기 기록'],[-18,'백제 건국','온조, 삼국사기 기록'],
+[391,'광개토대왕 즉위','고구려 영토 확장'],[427,'고구려 평양 천도','장수왕'],[527,'신라 불교 공인','이차돈의 순교'],[612,'살수 대첩','을지문덕이 수나라 군을 물리침'],[645,'안시성 싸움','당 태종의 침입을 막음'],
+[660,'백제 멸망','나당 연합군'],[668,'고구려 멸망','나당 연합군'],[676,'신라 삼국 통일','나당 전쟁 승리'],[698,'발해 건국','대조영'],[751,'불국사 창건 시작','김대성'],
+[828,'청해진 설치','장보고'],[900,'후백제 건국','견훤'],[901,'후고구려 건국','궁예'],[918,'고려 건국','왕건'],[926,'발해 멸망','거란의 침입'],
+[935,'신라 멸망','경순왕이 고려에 항복'],[936,'후삼국 통일','고려'],[956,'노비안검법','광종'],[958,'과거제 시행','광종, 쌍기의 건의'],[993,'서희의 외교 담판','강동 6주 획득'],
+[1019,'귀주 대첩','강감찬'],[1104,'별무반 편성','윤관'],[1135,'묘청의 서경 천도 운동','서경에서 일어남'],[1145,'삼국사기 편찬','김부식'],[1170,'무신 정변','정중부 등'],
+[1231,'몽골의 첫 침입','살리타'],[1232,'강화도 천도','최우'],[1251,'팔만대장경 완성','몽골 침입 중 새김'],[1270,'삼별초 항쟁 시작','개경 환도에 반대'],[1356,'쌍성총관부 수복','공민왕'],
+[1388,'위화도 회군','이성계'],[1392,'조선 건국','태조 이성계'],[1394,'한양 천도','태조'],[1443,'훈민정음 창제','세종'],[1446,'훈민정음 반포','세종'],
+[1592,'임진왜란','일본의 침입'],[1597,'정유재란','일본의 다시 침입'],[1608,'대동법 시행','경기도부터'],[1623,'인조반정','광해군 폐위'],[1627,'정묘호란','후금의 침입'],
+[1636,'병자호란','청의 침입'],[1750,'균역법 시행','영조'],[1796,'수원 화성 완공','정조'],[1801,'신유박해','천주교 탄압'],[1811,'홍경래의 난','평안도'],
+[1866,'병인양요','프랑스의 침입'],[1871,'신미양요','미국의 침입'],[1876,'강화도 조약','첫 근대 조약'],[1882,'임오군란','구식 군인의 봉기'],[1884,'갑신정변','김옥균 등'],
+[1894,'동학 농민 운동','전봉준'],[1895,'을미사변','명성황후 시해'],[1897,'대한제국 선포','고종'],[1905,'을사늑약','외교권 박탈'],[1910,'국권 피탈','경술국치'],
+[1919,'3·1 운동','전국으로 번진 만세 시위'],[1926,'6·10 만세 운동','순종 장례일'],[1929,'광주 학생 항일 운동','광주에서 시작'],[1945,'광복','8월 15일'],[1948,'대한민국 정부 수립','8월 15일'],
+[1950,'6·25 전쟁 발발','6월 25일'],[1953,'정전 협정','7월 27일'],[1960,'4·19 혁명','이승만 정부 붕괴'],[1980,'5·18 민주화 운동','광주'],[1987,'6월 민주 항쟁','직선제 개헌'],
+[1988,'서울 올림픽','제24회 하계 올림픽'],
+];
+const $=id=>document.getElementById(id),KEY='hanpan.timeline.best';
+// 시대: 놓인 사건에만 색과 이름이 붙는다(놓을 카드에는 없음)
+const ERA=[[-57,'고조선','#7b6a58'],[676,'삼국','#3f7d63'],[900,'남북국','#4e8a8a'],[936,'후삼국','#6d7d45'],[1392,'고려','#2f6f9f'],[1876,'조선','#b8432f'],[1910,'개항기','#8a5a2b'],[1945,'일제 강점기','#5b4a7a'],[1e9,'현대','#2a211b']];
+const era=y=>ERA.find(e=>y<e[0]);
+let best=0;try{best=+localStorage.getItem(KEY)||0}catch{}
+// 처음 몇 번은 카드 아래에 한 줄씩 알려 주고, 익히면 더 안 보인다
+const LEARN='hanpan.timeline.learned';let learned=false;try{learned=localStorage.getItem(LEARN)==='1'}catch{}
+const wide=()=>matchMedia('(min-width:900px)').matches;
+function tip(s,pulse){const e=$('tip');e.textContent=s||'';e.classList.toggle('pulse',!!pulse)}
+let placed=0;
+let deck=[],line=[],cur=null,score=0,hearts=3,busy=false,streak=0,top=0,miss=[];
+const yr=y=>y<0?'전 '+(-y):String(y);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+// ---------- 소리 (파일 없이 합성) ----------
+const MUTE='hanpan.timeline.mute';let mute=false;try{mute=localStorage.getItem(MUTE)==='1'}catch{}
+let ac,out;
+function audio(){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;if(!ac){ac=new A();out=ac.createGain();out.gain.value=mute?0:.45;out.connect(ac.destination)}if(ac.state==='suspended')ac.resume().catch(()=>{})}
+function note(f,at=0,len=.3,type='triangle',vol=.3,to=f){if(!ac)return;const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime+at;o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+len);v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(vol,t+.008);v.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(v).connect(out);o.start(t);o.stop(t+len+.02)}
+const PENTA=[392,440,523,587,659,784,880,1047];
+function snd(k){if(k==='tap')note(1200,0,.05,'square',.06,900);else if(k==='ok'){const f=PENTA[Math.min(streak-1,7)];note(f,0,.18);note(f*1.5,.07,.35,'sine',.22)}else if(k==='bad'){note(196,0,.35,'sawtooth',.12,98);note(147,.05,.4,'sine',.3,73)}else if(k==='end')[523,392,330,262].forEach((f,i)=>note(f,i*.13,.4));else if(k==='rec')[392,523,659,784,1047].forEach((f,i)=>note(f,i*.1,.45))}
+function sndLabel(){$('snd').textContent=mute?'소리 켜기':'소리 끄기'}
+function toggle(){mute=!mute;try{localStorage.setItem(MUTE,mute?'1':'0')}catch{}if(!mute)audio();if(ac)out.gain.setTargetAtTime(mute?0:.45,ac.currentTime,.01);sndLabel()}
+// ---------- 화면 ----------
+function hud(){
+  $('score').textContent=score;$('best').textContent='최고 '+best;
+  $('hearts').innerHTML=[0,1,2].map(i=>`<i class="${i<hearts?'':'off'}"></i>`).join('');
+  $('hearts').setAttribute('aria-label','남은 기회 '+hearts);
+  $('streak').textContent=streak>1?streak+'연속':'';$('streak').classList.toggle('hot',streak>=5);
+}
+let sayT;function say(s,k){const e=$('say');e.textContent=s;e.className='on '+(k||'');clearTimeout(sayT);sayT=setTimeout(()=>e.className='',1500)}
+function draw(mark,cls){
+  const g=i=>`<li class="gap"><button data-i="${i}">${i===0?'맨 앞':i===line.length?'맨 뒤':'이 사이'}</button></li>`;
+  let prev=null;
+  $('line').innerHTML=g(0)+line.map((e,i)=>{const r=era(e[0]),head=r!==prev?`<li class="era" style="--e:${r[2]}">${r[1]}</li>`:'';prev=r;
+    return head+`<li class="ev${e===mark?' '+cls:''}" style="--e:${r[2]}"><time>${yr(e[0])}</time><span><b>${esc(e[1])}</b><small>${esc(e[2])}</small></span></li>`+g(i+1)}).join('');
+  $('line').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>put(+b.dataset.i));
+  // 가로 연표 위의 한눈에 보기 띠: 누르면 그 사건으로 간다
+  $('mini').innerHTML=line.map((e,i)=>`<i style="--e:${era(e[0])[2]}" data-k="${i}" title="${yr(e[0])} ${esc(e[1])}" class="${e===mark?'new':''}"></i>`).join('');
+  $('mini').querySelectorAll('i').forEach(t=>t.onclick=()=>{const ev=$('line').querySelectorAll('li.ev')[+t.dataset.k];ev&&ev.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'})});
+  seen();
+}
+function show(){const c=$('card');c.classList.remove('deal');void c.offsetWidth;if(cur){c.innerHTML=`${esc(cur[1])}<small>${esc(cur[2])}</small>`;c.classList.add('deal')}}
+function next(){cur=deck.pop();if(!cur){end(true);return}show();$('line').classList.remove('off');busy=false;
+  if(!learned)tip(placed===0?'아래 연표에서 이 사건이 들어갈 칸을 누르세요':placed===1?'놓을수록 칸이 촘촘해져요':'세 번 틀리면 끝나요',placed===0)}
+function put(i){
+  if(busy||!cur)return;busy=true;audio();snd('tap');tip('');
+  if(++placed>=3&&!learned){learned=true;try{localStorage.setItem(LEARN,'1')}catch{}}
+  const a=line[i-1],b=line[i],ok=(!a||a[0]<cur[0])&&(!b||cur[0]<b[0]);
+  const at=line.findIndex(e=>e[0]>cur[0]),pos=at<0?line.length:at,c=cur;
+  line.splice(pos,0,c);cur=null;$('card').innerHTML='';$('line').classList.add('off');
+  if(ok){score++;streak++;top=Math.max(top,streak);say((streak>1?streak+'연속, ':'')+'맞다 '+yr(c[0])+'년','ok');setTimeout(()=>snd('ok'),60)}
+  else{hearts--;streak=0;miss.push(c);say('아쉽다, '+yr(c[0])+'년','bad');snd('bad');$('top').classList.remove('shake');void $('top').offsetWidth;$('top').classList.add('shake')}
+  draw(c,ok?'ok':'bad');hud();
+  const el=$('line').querySelector('.ok,.bad');el&&el.scrollIntoView({block:'center',inline:'center',behavior:'smooth'});
+  setTimeout(()=>hearts>0?next():end(false),ok?750:1600);
+}
+function end(all){
+  const rec=score>best;if(rec){best=score;try{localStorage.setItem(KEY,best)}catch{}}
+  snd(rec&&score?'rec':'end');
+  $('pt').textContent=score+'점';
+  $('pp').innerHTML=esc((all?'모든 사건을 다 놓았습니다. ':`사건 ${line.length}개로 연표를 만들었습니다. `)+(rec&&score?'최고 기록입니다.':`최고 기록은 ${best}점입니다.`)+(top>1?` 가장 길게 ${top}번 연속 맞혔습니다.`:''))
+    +(miss.length?`<span class="miss"><b>헷갈린 사건</b>${miss.map(m=>`<span><time>${yr(m[0])}</time>${esc(m[1])}</span>`).join('')}</span>`:'')
+    +'<span class="hint">바깥을 누르면 만든 연표를 볼 수 있습니다.</span>';
+  $('card').innerHTML='끝났습니다 <button id="again" class="again">다시 하기</button>';$('again').onclick=start;
+  $('go').textContent='다시 하기';$('panel').hidden=false;$('go').focus();hud();
+}
+function start(){
+  audio();
+  deck=EV.slice();for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
+  placed=0;tip('');line=[deck.pop()];score=0;hearts=3;streak=0;top=0;miss=[];$('panel').hidden=true;draw();hud();next();scrollTo(0,0);
+}
+$('go').onclick=start;$('snd').onclick=()=>{toggle();$('snd').blur()};sndLabel();
+$('panel').onclick=e=>{if(e.target===$('panel')&&$('go').textContent==='다시 하기')$('panel').hidden=true};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('panel').hidden&&$('go').textContent==='다시 하기')$('panel').hidden=true;if(e.code==='KeyM'&&!e.repeat)toggle()});
+document.addEventListener('visibilitychange',()=>{if(ac)(document.hidden?ac.suspend():ac.resume()).catch(()=>{})});
+function seen(){const L=$('line'),a=L.getBoundingClientRect(),ts=$('mini').children;L.querySelectorAll('li.ev').forEach((e,i)=>{const r=e.getBoundingClientRect();ts[i]&&ts[i].classList.toggle('in',r.right>a.left&&r.left<a.right)})}
+$('line').addEventListener('scroll',seen,{passive:true});addEventListener('resize',seen);
+// 가로 연표에서는 마우스 휠로 옆으로 넘긴다
+$('line').addEventListener('wheel',e=>{if(!wide()||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;e.preventDefault();$('line').scrollLeft+=e.deltaY},{passive:false});
+// 첫 화면에서 바로 한 판이 시작된다
+start();
+}
+</script>
+</body>
+</html>

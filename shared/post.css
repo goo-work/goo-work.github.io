@@ -1,0 +1,43 @@
+/* 글 페이지(blog/) 모양. 메인 첫 화면과 같은 색과 글꼴 */
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#100d0c;color:#efe4d6;font:400 17px/1.8 "IBM Plex Sans KR","Malgun Gothic",sans-serif;word-break:keep-all}
+a{color:inherit}
+:focus-visible{outline:3px solid #ff6a3d;outline-offset:3px}
+header,footer{display:flex;justify-content:space-between;align-items:center;gap:16px;max-width:760px;margin:0 auto;padding:18px 22px}
+header a,footer a{text-decoration:none;font-weight:500;color:#d5c8ba}
+header a:first-child{display:flex;align-items:center;gap:10px;color:#fbf3e8}
+header img{width:32px}
+header b{font:400 24px/1 "Gasoek One","Malgun Gothic",sans-serif}
+header a:hover,footer a:hover{color:#ff8963}
+footer{border-top:1px solid #ffffff1f;margin-top:56px;padding-bottom:40px;font-size:15px}
+main{max-width:760px;margin:0 auto;padding:18px 22px 0}
+h1{font:400 clamp(32px,6vw,48px)/1.2 "Gasoek One","Malgun Gothic",sans-serif;color:#fbf3e8;margin:10px 0 14px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:24px 0 0;font-size:14px;color:#b5a796}
+.meta span{border:1px solid #ffffff2e;border-radius:99px;padding:0 10px}
+.lead{font-size:19px;color:#d5c8ba;margin:0 0 34px}
+.body h2{font-size:23px;line-height:1.4;color:#fbf3e8;margin:46px 0 12px}
+.body h3{font-size:19px;color:#fbf3e8;margin:32px 0 8px}
+.body p,.body ul,.body ol{margin:0 0 18px}
+.body li{margin:4px 0}
+.body strong{color:#fbf3e8}
+.body a{color:#ff8963}
+.body code{font:15px/1.6 Consolas,"D2Coding",monospace;background:#ffffff14;border-radius:4px;padding:1px 5px}
+.body pre{background:#1d1816;border:1px solid #ffffff1f;border-radius:10px;padding:16px 18px;overflow:auto}
+.body pre code{background:none;padding:0}
+.body blockquote{margin:0 0 18px;padding:4px 18px;border-left:3px solid #ff6a3d;color:#d5c8ba}
+.body table{border-collapse:collapse;margin:0 0 18px;font-size:15px}
+.body th,.body td{border:1px solid #ffffff2e;padding:6px 10px}
+.near{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:56px}
+.near a{display:block;text-decoration:none;border:1px solid #ffffff2e;border-radius:10px;padding:14px 16px;font-weight:700;line-height:1.5}
+.near a:last-child{text-align:right}
+.near a:hover{border-color:#ff6a3d}
+.near small{display:block;font-weight:400;font-size:13px;color:#b5a796}
+.list-h{margin-top:30px}
+.posts{list-style:none;margin:0;padding:0}
+.posts a{display:block;text-decoration:none;padding:20px 0;border-top:1px solid #ffffff1f}
+.posts a:hover b{color:#ff8963}
+.posts time{display:block;font-size:14px;color:#b5a796}
+.posts b{display:block;font-size:20px;line-height:1.45;color:#fbf3e8;margin:2px 0 4px}
+.posts span{color:#d5c8ba;font-size:16px}
+@media(max-width:560px){body{font-size:16px}.near{grid-template-columns:1fr}.near a:last-child{text-align:left}}
