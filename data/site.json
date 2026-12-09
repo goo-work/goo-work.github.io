@@ -1,0 +1,39 @@
+{
+  "title": "MY STATION",
+  "description": "개발 기록과 개인 프로젝트",
+  "author": "goo-work",
+  "baseUrl": "https://goo-work.github.io",
+  "basePath": "",
+  "language": "ko",
+  "postsPerPage": 6,
+  "intro": {
+    "titleOne": "IN THE MAKING",
+    "subKr": "완성되지 않아도 남겨둡니다",
+    "titleTwo": [
+      "WRITTEN",
+      "IN PUBLIC"
+    ],
+    "flashWord": "계속 만드는 중"
+  },
+  "nav": [
+    {
+      "label": "홈",
+      "url": "/"
+    },
+    {
+      "label": "블로그",
+      "url": "/blog/"
+    },
+    {
+      "label": "포트폴리오",
+      "url": "/portfolio/"
+    },
+    {
+      "label": "소개",
+      "url": "/about/"
+    }
+  ],
+  "social": {
+    "github": "https://github.com/goo-work"
+  }
+}

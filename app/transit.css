@@ -1,0 +1,352 @@
+/* Type 5 — 노선도(Transit). 블로그의 각 영역을 "역"으로 두는 전체 디자인 타입.
+   Type 4의 "지도로 목적지를 고른다" 아이디어만 가져오고, 그림 대신 노선도 언어로 다시 그렸습니다. */
+
+html[data-design="5"] {
+  color-scheme: light;
+  --bg: #f7f5f0;
+  --bg-soft: #efece4;
+  --text: #14181d;
+  --text-muted: #6b6459;
+  --border: #ddd7cb;
+  --accent: #d8453f;
+  --accent-soft: #f7e4e2;
+  --radius: 3px;
+  --max-width: 1080px;
+  --line-r: #d8453f;
+  --line-y: #dc9a1e;
+  --line-b: #2563a8;
+  --line-g: #2f7d5a;
+  /* 노선도 워드마크용. 지하철 사인에서 가장 많이 쓰이는 계열 —
+     윈도우에서는 Arial, 맥에서는 Helvetica로 떨어져 어디서나 같은 인상이 납니다. */
+  --t5-display: Helvetica, "Helvetica Neue", Arial, "Segoe UI", sans-serif;
+}
+
+html[data-design="5"] ::selection { background: #14181d; color: #f7f5f0; }
+html[data-design="5"] body { font-size: 16px; }
+html[data-design="5"] a:focus-visible,
+html[data-design="5"] button:focus-visible { outline: 2px solid var(--line-r); outline-offset: 3px; }
+html[data-design="5"] .wrap { padding-inline: 28px; }
+html[data-design="5"] main { padding-block: 48px 72px; }
+
+/* ---------- 헤더: 아래에 노선 띠 ---------- */
+html[data-design="5"] .site-header { position: relative; background: var(--bg); border-bottom: 1px solid var(--border); }
+html[data-design="5"] .site-header::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px;
+  background: linear-gradient(90deg, var(--line-r) 0 42%, var(--line-y) 42% 62%, var(--border) 62%);
+}
+html[data-design="5"] .header-inner { min-height: 72px; padding-block: 14px; }
+html[data-design="5"] .brand {
+  display: flex; align-items: center; gap: 11px;
+  font-family: var(--t5-display); font-size: 16px; font-weight: 700;
+  letter-spacing: -.01em; text-transform: uppercase;
+}
+html[data-design="5"] .brand-symbol {
+  width: 22px; height: 22px; border-radius: 50%; background: #fff;
+  border: 5px solid var(--line-r); font-size: 0; flex-shrink: 0;
+}
+html[data-design="5"] .main-nav { gap: 22px; }
+html[data-design="5"] .main-nav a { position: relative; font-size: 13px; color: var(--text-muted); padding-block: 6px; }
+html[data-design="5"] .main-nav a:hover { color: var(--text); text-decoration: none; }
+html[data-design="5"] .main-nav a.active { color: var(--text); font-weight: 700; }
+html[data-design="5"] .main-nav a.active::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 3px; background: var(--line-r);
+}
+html[data-design="5"] .design-switch { border-radius: 3px; background: #fff; }
+html[data-design="5"] .design-switch button { border-radius: 2px; }
+
+/* ================= 인트로: 노선도 ================= */
+/* 홈은 지도 한 화면에서 끝납니다. 아래로 내려갈 것을 두지 않아 스크롤이 생기지 않습니다. */
+html[data-design="5"] .intro-stage {
+  margin-top: -48px;
+  margin-bottom: 0;
+  height: calc(100vh - 73px);
+  height: calc(100svh - 73px);
+  min-height: 0;
+  max-height: none;
+}
+html[data-design="5"] main:has(.intro-stage) { padding-block: 48px 0; min-height: 0; }
+html[data-design="5"] main:has(.intro-stage) > *:not(.intro-stage) { display: none; }
+html[data-design="5"] body:has(.intro-stage) .site-footer { display: none; }
+
+.intro5 {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #f7f5f0;
+  color: #14181d;
+  font-family: var(--font-sans);
+}
+
+.intro5::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  background-image:
+    linear-gradient(to right, #e6e1d7 1px, transparent 1px),
+    linear-gradient(to bottom, #e6e1d7 1px, transparent 1px);
+  background-size: 40px 40px;
+  animation: t5Fade .9s ease .15s both;
+}
+.t5-map { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+@keyframes t5Fade { from { opacity: 0 } to { opacity: 1 } }
+@keyframes t5Draw { to { stroke-dashoffset: 0 } }
+@keyframes t5Pop { from { opacity: 0; transform: translateY(9px) } to { opacity: 1; transform: none } }
+@keyframes t5Rise { from { opacity: 0; transform: translateY(16px) } to { opacity: 1; transform: none } }
+@keyframes t5Ping {
+  0% { opacity: .85; transform: scale(.5) }
+  70%, 100% { opacity: 0; transform: scale(1.3) }
+}
+
+/* 노선이 그려짐 */
+.t5-route { stroke-dasharray: var(--len); stroke-dashoffset: var(--len); animation: t5Draw 1.25s cubic-bezier(.65, 0, .35, 1) both; }
+.t5-route-r { --len: 1250; animation-delay: .35s; }
+.t5-route-y { --len: 400; animation-delay: .95s; }
+
+/* 역 */
+.t5-stn { opacity: 0; animation: t5Pop .5s cubic-bezier(.2, .8, .3, 1) both; }
+.t5-station { cursor: pointer; }
+.t5-station .t5-plate-g,
+.t5-station .t5-dot { transition: transform .18s ease, fill .18s ease; }
+.t5-station:hover .t5-plate-g { transform: translateY(-3px); }
+.t5-station:hover .t5-dot { fill: var(--line-r); }
+.t5-station:focus-visible { outline: none; }
+.t5-station:focus-visible .t5-plate-g rect:first-of-type { stroke-width: 3.5; }
+.t5-hit { pointer-events: all; }
+
+/* 현재 위치 */
+.t5-here { opacity: 0; animation: t5Fade .6s ease 1.35s both; }
+.t5-here-ring { transform-box: fill-box; transform-origin: center; animation: t5Ping 2.8s ease-out 2.3s infinite; }
+
+/* 이번 역 (큰 타이틀) */
+.t5-now {
+  position: absolute;
+  left: max(28px, calc((100vw - 1080px) / 2 + 28px));
+  top: 12.5%;
+  z-index: 3;
+  max-width: 62%;
+}
+.t5-now > * { animation: t5Rise .7s cubic-bezier(.2, .8, .3, 1) both; }
+.t5-now h1 {
+  margin: 0;
+  animation-delay: .2s;
+  font-family: var(--t5-display);
+  font-size: clamp(40px, 5.6vw, 86px);
+  font-weight: 800;
+  letter-spacing: -.015em;
+  line-height: .96;
+  text-transform: uppercase;
+}
+/* 워드마크가 노선 위에 놓인 것처럼 */
+.t5-now h1::after {
+  content: "";
+  display: block;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--line-r);
+  margin-top: clamp(14px, 1.5vw, 22px);
+}
+.t5-now-hint {
+  display: flex; align-items: center; gap: 9px; margin: 18px 0 0;
+  font-size: 13px; font-weight: 500; color: #4b4740; letter-spacing: -.01em;
+  animation-delay: .38s;
+}
+.t5-now-hint::before { content: "→"; color: var(--line-r); font-weight: 700; }
+
+/* 모바일: 지도를 실제로 탈 수 있는 목록으로 */
+.t5-list { display: none; }
+
+@media (max-width: 760px) {
+  /* 좁은 화면에서는 지도 대신 같은 노선을 세로 목록으로.
+     높이를 강제하지 않고, 격자를 body가 그리게 해서 아래쪽이 끊기지 않게 합니다. */
+  html[data-design="5"] .intro-stage {
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    margin-top: -48px;
+    margin-bottom: 0;
+  }
+  html[data-design="5"] body:has(.intro-stage) {
+    background-color: #f7f5f0;
+    background-image:
+      linear-gradient(to right, #e6e1d7 1px, transparent 1px),
+      linear-gradient(to bottom, #e6e1d7 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+  .intro5 { position: relative; inset: auto; background: transparent; padding-bottom: 36px; }
+  .intro5::before { display: none; }
+  .t5-map { display: none; }
+  .t5-now { position: static; max-width: none; padding: 30px 24px 0; }
+  .t5-now h1 { font-size: clamp(34px, 10vw, 52px); }
+  .t5-now-hint { margin-top: 14px; }
+  .t5-list {
+    display: flex; flex-direction: column; position: relative;
+    margin: 26px 24px 0; padding: 0; list-style: none;
+  }
+  .t5-list::before {
+    content: ""; position: absolute; left: 5px; top: 16px; bottom: 26px; width: 4px; border-radius: 2px;
+    background: linear-gradient(var(--line-r) 0 58%, var(--line-y) 58%);
+  }
+  .t5-list li { position: relative; }
+  .t5-list-here {
+    display: grid; grid-template-columns: 14px 1fr; align-items: center; gap: 12px;
+    padding: 6px 0 14px; font: 600 11px var(--font-mono); letter-spacing: .14em; color: #6b6459;
+  }
+  .t5-list a {
+    display: grid; grid-template-columns: 14px 1fr auto; align-items: center; gap: 12px;
+    padding: 15px 0; color: inherit; text-decoration: none; border-top: 1px solid #ddd7cb;
+  }
+  .t5-list b { font-size: 15.5px; letter-spacing: -.02em; }
+  .t5-list a > span:not(.t5-list-dot) { font-size: 11.5px; color: #6b6459; }
+  .t5-list-dot {
+    width: 14px; height: 14px; border-radius: 50%; background: #fff;
+    border: 4px solid var(--line, #d8453f); box-sizing: border-box;
+  }
+  .t5-list-here .t5-list-dot { border-color: #d8453f; background: #d8453f; }
+}
+
+/* ================= 사이트 전역 ================= */
+
+html[data-design="5"] .eyebrow { font: 600 10px var(--font-mono); letter-spacing: .18em; color: var(--line-r); margin: 0 0 10px; }
+
+html[data-design="5"] .hero-lead {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: end;
+  padding-bottom: 32px; border-bottom: 1px solid var(--border);
+}
+html[data-design="5"] .hero-lead h2 { margin: 0; font-size: clamp(22px, 2.7vw, 31px); letter-spacing: -.035em; }
+html[data-design="5"] .journal-stats {
+  display: flex; align-items: baseline; flex-wrap: wrap; gap: 22px;
+  font: 11px var(--font-mono); letter-spacing: .06em; color: var(--text-muted);
+}
+html[data-design="5"] .journal-stats b { font: 700 23px/1 var(--font-sans); color: var(--text); margin-right: 6px; }
+html[data-design="5"] .journal-stats a { margin-left: auto; color: var(--line-r); }
+
+html[data-design="5"] .section { margin-top: 56px; }
+html[data-design="5"] .section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+html[data-design="5"] .section-head h2 { margin: 0; display: flex; align-items: baseline; gap: 11px; font-size: clamp(20px, 2.4vw, 27px); letter-spacing: -.035em; }
+html[data-design="5"] .section-count { font: 11px var(--font-mono); color: var(--text-muted); letter-spacing: .08em; }
+html[data-design="5"] .see-all { font: 11px var(--font-mono); letter-spacing: .1em; color: var(--text-muted); white-space: nowrap; }
+html[data-design="5"] .see-all:hover { color: var(--line-r); text-decoration: none; }
+
+/* 글 목록 = 노선 위의 역들 */
+html[data-design="5"] .post-list { position: relative; padding-left: 34px; margin: 0; list-style: none; }
+html[data-design="5"] .post-list::before {
+  content: ""; position: absolute; left: 11px; top: 30px; bottom: 30px; width: 4px; border-radius: 2px; background: var(--line-r);
+}
+html[data-design="5"] .post-item { border-bottom: 1px solid var(--border); }
+html[data-design="5"] .post-item:last-child { border-bottom: none; }
+html[data-design="5"] .post-item-link {
+  display: grid; grid-template-columns: auto 1fr auto; align-items: start; gap: 16px;
+  padding-block: 22px; position: relative; color: inherit;
+}
+html[data-design="5"] .post-item-link::before {
+  content: ""; position: absolute; left: -29px; top: 27px; width: 14px; height: 14px; box-sizing: border-box;
+  border-radius: 50%; background: var(--bg); border: 4px solid var(--line-r); transition: background .15s;
+}
+html[data-design="5"] .post-item-link:hover { text-decoration: none; }
+html[data-design="5"] .post-item-link:hover::before { background: var(--line-r); }
+html[data-design="5"] .post-number { font: 600 11px var(--font-mono); letter-spacing: .08em; color: var(--text-muted); padding-top: 5px; }
+html[data-design="5"] .post-item-body { display: flex; flex-direction: column; gap: 5px; }
+html[data-design="5"] .post-item-title { font-size: 17px; font-weight: 700; letter-spacing: -.022em; }
+html[data-design="5"] .post-item-link:hover .post-item-title { color: var(--line-r); }
+html[data-design="5"] .post-item-meta { font: 11px var(--font-mono); letter-spacing: .05em; color: var(--text-muted); }
+html[data-design="5"] .post-item-desc { font-size: 13.5px; color: var(--text-muted); line-height: 1.65; }
+html[data-design="5"] .post-read { color: var(--text-muted); font-size: 13px; padding-top: 4px; }
+
+/* 페이지 머리 = 역 이름판 */
+html[data-design="5"] .page-head { margin-bottom: 30px; }
+html[data-design="5"] .page-head h1 {
+  display: inline-block; position: relative; margin: 0;
+  padding: 13px 24px 13px 30px; background: #fff; border: 2px solid var(--text); border-radius: 3px;
+  font-size: clamp(25px, 3.3vw, 38px); letter-spacing: -.035em;
+}
+html[data-design="5"] .page-head h1::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 8px; background: var(--line-r); }
+html[data-design="5"] .page-head-bottom {
+  display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-top: 16px;
+}
+html[data-design="5"] .page-head-bottom span { font: 10px var(--font-mono); letter-spacing: .14em; color: var(--text-muted); }
+html[data-design="5"] .hero-desc { color: var(--text-muted); font-size: 14px; margin: 0; }
+
+/* 태그 = 노선 배지 */
+html[data-design="5"] .tag-filter { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 26px; }
+html[data-design="5"] .tag-filter .tag {
+  display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px 6px 11px;
+  border: 1.5px solid var(--border); border-radius: 999px; background: #fff;
+  font-size: 12px; color: var(--text-muted);
+}
+html[data-design="5"] .tag-filter .tag::before {
+  content: ""; width: 10px; height: 10px; box-sizing: border-box; border-radius: 50%; background: #fff; border: 3px solid var(--line-y);
+}
+html[data-design="5"] .tag-filter .tag:hover { border-color: var(--text); color: var(--text); text-decoration: none; }
+html[data-design="5"] .tag-filter .tag.active { border-color: var(--text); color: var(--text); font-weight: 700; }
+html[data-design="5"] .tag-filter .tag.active::before { background: var(--line-r); border-color: var(--line-r); }
+
+/* 글 페이지 */
+html[data-design="5"] .post-header { padding-bottom: 20px; border-bottom: 3px solid var(--text); margin-bottom: 32px; }
+html[data-design="5"] .post-header h1 { font-size: clamp(27px, 3.9vw, 45px); letter-spacing: -.04em; margin: 12px 0 12px; }
+html[data-design="5"] .back-link { display: inline-block; color: var(--text-muted); }
+html[data-design="5"] .back-link:hover { color: var(--line-r); text-decoration: none; }
+html[data-design="5"] .post-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; font: 11px var(--font-mono); letter-spacing: .06em; color: var(--text-muted); }
+html[data-design="5"] .post-meta .tag {
+  padding: 3px 10px; border: 1px solid var(--border); border-radius: 999px; background: #fff;
+  font-size: 10.5px; color: var(--text-muted);
+}
+html[data-design="5"] .post-meta .tag::before { content: none; }
+html[data-design="5"] .post-content { font-size: 16px; line-height: 1.85; }
+html[data-design="5"] .post-content h2 { font-size: 22px; letter-spacing: -.03em; }
+html[data-design="5"] .post-content h3 { font-size: 17px; letter-spacing: -.02em; }
+html[data-design="5"] .post-content blockquote { border-left: 4px solid var(--line-y); background: var(--bg-soft); border-radius: 0; }
+
+/* 이전 글 / 다음 글 = 이전 역 / 다음 역 */
+html[data-design="5"] .post-nav { display: flex; justify-content: space-between; gap: 18px; border-top: 1px solid var(--border); padding-top: 24px; margin-top: 52px; }
+html[data-design="5"] .post-nav a { display: flex; flex-direction: column; gap: 5px; font-size: 14px; font-weight: 600; letter-spacing: -.02em; color: var(--text); max-width: 46%; }
+html[data-design="5"] .post-nav a:hover { color: var(--line-r); text-decoration: none; }
+html[data-design="5"] .post-nav a::before { font: 600 10px var(--font-mono); letter-spacing: .14em; color: var(--text-muted); }
+html[data-design="5"] .post-nav .prev::before { content: "◀ 이전 역"; }
+html[data-design="5"] .post-nav .next { text-align: right; align-items: flex-end; }
+html[data-design="5"] .post-nav .next::before { content: "다음 역 ▶"; }
+
+/* 프로젝트 = 행선지 안내판 */
+html[data-design="5"] .project-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; }
+html[data-design="5"] .project-card { padding: 0; overflow: hidden; background: #fff; border: 1.5px solid var(--border); border-radius: 3px; display: flex; flex-direction: column; }
+html[data-design="5"] .project-card::before { content: ""; display: block; height: 6px; background: var(--line-b); }
+html[data-design="5"] .project-geometry, html[data-design="5"] .project-art img { display: none; }
+html[data-design="5"] .project-art {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 11px 16px; border-bottom: 1px dashed var(--border);
+  font: 10px var(--font-mono); letter-spacing: .12em; color: var(--text-muted);
+  background: none; aspect-ratio: auto; min-height: 0;
+}
+html[data-design="5"] .project-art b { font: 700 10px var(--font-mono); letter-spacing: .1em; color: var(--line-b); }
+html[data-design="5"] .project-card-body { display: flex; flex-direction: column; gap: 11px; padding: 16px; flex: 1; }
+html[data-design="5"] .project-card h3 { margin: 0; font-size: 16px; letter-spacing: -.025em; }
+html[data-design="5"] .project-card p { margin: 0; font-size: 13.5px; color: var(--text-muted); line-height: 1.65; flex: 1; }
+html[data-design="5"] .tag-row .tag { background: var(--bg-soft); color: var(--text-muted); border-radius: 2px; font-size: 10.5px; padding: 3px 8px; }
+html[data-design="5"] .project-links { font-size: 12px; font-weight: 600; gap: 14px; }
+html[data-design="5"] .project-links a { color: var(--line-b); }
+
+/* 푸터 = 노선 안내 띠 */
+html[data-design="5"] .site-footer { border-top: 3px solid var(--text); margin-top: 68px; }
+html[data-design="5"] .footer-inner { padding-block: 22px; font: 11px var(--font-mono); letter-spacing: .06em; color: var(--text-muted); }
+html[data-design="5"] .footer-inner p { margin: 0; }
+html[data-design="5"] .social-links { gap: 18px; }
+html[data-design="5"] .social-links a { color: var(--text-muted); }
+html[data-design="5"] .social-links a:hover { color: var(--line-r); }
+
+@media (max-width: 760px) {
+  html[data-design="5"] .wrap { padding-inline: 20px; }
+  html[data-design="5"] .hero-lead { grid-template-columns: 1fr; gap: 18px; align-items: start; }
+  html[data-design="5"] .journal-stats a { margin-left: 0; }
+  html[data-design="5"] .post-list { padding-left: 28px; }
+  html[data-design="5"] .post-item-link::before { left: -25px; }
+  html[data-design="5"] .post-item-link { grid-template-columns: auto 1fr; gap: 12px; }
+  html[data-design="5"] .post-read { display: none; }
+  html[data-design="5"] .post-nav { flex-direction: column; gap: 16px; }
+  html[data-design="5"] .post-nav a { max-width: none; }
+  html[data-design="5"] .post-nav .next { text-align: left; align-items: flex-start; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro5 *, .intro5 *::before, .intro5 *::after { animation: none !important; transition: none !important; }
+  .t5-route { stroke-dashoffset: 0 !important; }
+  .t5-stn, .t5-now > *, .t5-here { opacity: 1 !important; }
+  .intro5::before { opacity: 1 !important; }
+}
