@@ -9,9 +9,9 @@ export default function PortfolioPage() {
   return (
     <>
       <section className="page-head">
-        <p className="eyebrow">02 / THE WORKSHOP</p>
+        <p className="eyebrow">02 / 작업실</p>
         <h1>프로젝트</h1>
-        <div className="page-head-bottom"><p className="hero-desc">개인 프로젝트 목록</p><span>{String(projects.length).padStart(2, "0")} PROJECTS / 포트폴리오</span></div>
+        <div className="page-head-bottom"><p className="hero-desc">개인 프로젝트 목록</p><span>작품 {projects.length}개</span></div>
       </section>
       <div className="project-grid">
         {projects.length > 0 ? (

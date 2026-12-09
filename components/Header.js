@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { DesignSwitcher } from "@/components/DesignProvider";
 
 export default function Header({ site }) {
   const pathname = usePathname();
@@ -29,7 +28,6 @@ export default function Header({ site }) {
             );
           })}
         </nav>
-        <DesignSwitcher />
       </div>
     </header>
   );

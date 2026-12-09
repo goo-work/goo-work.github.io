@@ -28,7 +28,7 @@ export default async function PostPage({ params }) {
   return (
     <article className="post">
       <header className="post-header">
-        <Link className="eyebrow back-link" href="/blog/">← THE JOURNAL / 모든 기록</Link>
+        <Link className="eyebrow back-link" href="/blog/">← 모든 기록</Link>
         <h1>{post.title}</h1>
         <p className="post-meta">
           {post.dateStr} · {post.readingTime}분 소요

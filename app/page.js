@@ -74,17 +74,9 @@ export default function HomePage() {
         }}
       />
 
-      <section className="hero-lead" id="journal">
-        <div><p className="eyebrow">01 / FIELD NOTES</p>
-        <h2>블로그 현황</h2></div>
-        <div className="lead-note">
-        
-        <div className="journal-stats"><span><b>{allPosts.length}</b> 편의 기록</span><span><b>{projectCount}</b> 개의 프로젝트</span><Link href="/about/">소개 ↗</Link></div></div>
-      </section>
-
       <section className="section">
         <div className="section-head">
-          <div><p className="eyebrow">THE JOURNAL</p><h2>최근 글<span className="section-count">{String(allPosts.length).padStart(2, "0")}</span></h2></div>
+          <div><p className="eyebrow">01 / 기록</p><h2>최근 글<span className="section-count">{String(allPosts.length).padStart(2, "0")}</span></h2></div>
           <Link className="see-all" href="/blog/">
             전체 보기 &rarr;
           </Link>
@@ -95,7 +87,7 @@ export default function HomePage() {
       {featured.length > 0 && (
         <section className="section">
           <div className="section-head">
-              <div><p className="eyebrow">02 / SELECTED WORK</p><h2>프로젝트</h2></div>
+              <div><p className="eyebrow">02 / 고른 작품</p><h2>프로젝트</h2></div>
             <Link className="see-all" href="/portfolio/">
               전체 보기 &rarr;
             </Link>

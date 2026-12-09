@@ -6,8 +6,8 @@ export default function ProjectCard({ project, index = 0 }) {
     <article className="project-card">
       <div className={`project-art art-${index % 3}${hasImage ? " has-image" : ""}`} aria-hidden="true">
         {hasImage ? <img src={project.image} alt="" loading="lazy" /> : <div className="project-geometry"><i /><i /><i /></div>}
-        <span>EXPERIMENT / {String(index + 1).padStart(2, "0")}</span>
-        <b>{project.tags?.[0] || "IDEA"}</b>
+        <span>작품 / {String(index + 1).padStart(2, "0")}</span>
+        <b>{project.tags?.[0] || "작품"}</b>
       </div>
       <div className="project-card-body">
       <h3>{project.title}</h3>

@@ -6,9 +6,9 @@ function MapPlace({ x, y, href, title, detail, children }) {
     {children}
     <g transform={`translate(${x} ${y})`} className="map-sign">
       <rect x="-82" width="164" height="58" rx="11" fill="#faf6e5" stroke="#92a382" strokeWidth="2" />
-      <circle cx="-66" cy="19" r="4" fill="#66835a" />
-      <text x="4" y="24" textAnchor="middle" fill="#294438" fontSize="16" fontWeight="750">{title}</text>
-      <text x="0" y="44" textAnchor="middle" fill="#5d6e54" fontSize="12">{detail} ↗</text>
+      <circle cx="-64" cy="19" r="4" fill="#66835a" />
+      <text x="-52" y="25" textAnchor="start" fill="#294438" fontSize="16" fontWeight="750">{title}</text>
+      <text x="-52" y="45" textAnchor="start" fill="#5d6e54" fontSize="12">{detail} ↗</text>
     </g>
   </Link>;
 }

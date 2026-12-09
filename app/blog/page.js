@@ -11,9 +11,9 @@ export default function BlogIndexPage() {
   return (
     <>
       <section className="page-head">
-        <p className="eyebrow">01 / THE JOURNAL</p>
+        <p className="eyebrow">01 / 기록</p>
         <h1>블로그</h1>
-        <div className="page-head-bottom"><p className="hero-desc">만든 것 · 막힌 것 · 푼 방법</p><span>{String(posts.length).padStart(2, "0")} ENTRIES / 블로그</span></div>
+        <div className="page-head-bottom"><p className="hero-desc">만든 것 · 막힌 것 · 푼 방법</p><span>글 {posts.length}편</span></div>
       </section>
       <TagFilter tags={tags} activeTagSlug={null} />
       <PostList posts={posts} />

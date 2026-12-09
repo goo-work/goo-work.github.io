@@ -25,7 +25,7 @@ export default async function TagPage({ params }) {
   return (
     <>
       <section className="page-head">
-        <p className="eyebrow">THE JOURNAL / FILTERED NOTES</p>
+        <p className="eyebrow">기록 / 태그별 보기</p>
         <h1>On <em>{tagName}.</em></h1>
         <p className="hero-desc">
           태그: <strong>{tagName}</strong>

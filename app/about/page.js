@@ -8,7 +8,7 @@ export default function AboutPage() {
   return (
     <article className="post about-page">
       <header className="page-head">
-        <p className="eyebrow">03 / BEHIND THE NOTES</p>
+        <p className="eyebrow">03 / 만든 사람</p>
         <h1>소개</h1>
         <p className="hero-desc">프로필과 연락처</p>
       </header>

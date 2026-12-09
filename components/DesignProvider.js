@@ -11,11 +11,9 @@ export function DesignProvider({ children }) {
   const [runId, setRunId] = useState(0);
 
   useEffect(() => {
-    let saved = 4;
-    try {
-      const value = Number(localStorage.getItem(STORAGE_KEY));
-      if (TYPE_IDS.includes(value)) saved = value;
-    } catch { /* Storage may be disabled; switching still works. */ }
+    // 디자인은 4번(지도)으로 고정. 고르기 버튼은 숨겼다.
+    const saved = 4;
+    try { localStorage.removeItem(STORAGE_KEY); } catch {}
     setType(saved);
     document.documentElement.dataset.design = String(saved);
   }, []);
