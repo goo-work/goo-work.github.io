@@ -215,11 +215,11 @@ function bowl(cx,by){
   const shape=(f0,f1,pad)=>{x.beginPath();for(let i=0;i<=12;i++){const f=f0+(f1-f0)*i/12;x.lineTo(cx-half(f)-pad,y(f))}for(let i=12;i>=0;i--){const f=f0+(f1-f0)*i/12;x.lineTo(cx+half(f)+pad,y(f))}x.closePath()};
   x.fillStyle='#5f331f';x.beginPath();x.ellipse(cx+14*S,by+6*S,150*S,17*S,0,0,7);x.fill();
   box(cx-B.fw*S,by-22*S,B.fw*2*S,24*S,10*S,B.foot);
+  // 놋그릇 비커 주둥이: 45도 마름모를 그릇 몸통 뒤에 그려 바깥 꼭짓점만 나오게(design-058 수정, 로블록스판과 같음). 그림만
+  if(B.name==='놋그릇'){const sx=cx-half(1)-17*S+2*S,sy2=y(1.04)-2*S;x.save();x.translate(sx,sy2);x.rotate(Math.PI/4);x.fillStyle='#f0c65e';x.strokeStyle='#a87a24';x.lineWidth=2*S;x.beginPath();x.roundRect(-9*S,-9*S,18*S,18*S,2*S);x.fill();x.stroke();x.restore()}
   x.fillStyle=B.out;shape(0,1.04,17*S);x.fill();
   if(B.line){x.save();x.clip();x.fillStyle=B.line;x.fillRect(cx-170*S,y(1.04),340*S,5*S);x.fillRect(cx-170*S,y(.2),340*S,4*S);x.restore()}
   x.fillStyle=B.inn;shape(0,1.0,4*S);x.fill();
-  // 놋그릇 비커 주둥이: 입구 왼쪽 위에 살짝 들린 부리(디자인 design-058, 로블록스판과 같음). 그림만
-  if(B.name==='놋그릇'){const sx=cx-half(1)-17*S-4*S,sy2=y(1.04)-8*S;x.save();x.translate(sx,sy2);x.rotate(-20*Math.PI/180);x.fillStyle='#f0c65e';x.strokeStyle='#a87a24';x.lineWidth=2*S;x.beginPath();x.roundRect(-12*S,-9*S,24*S,18*S,6*S);x.fill();x.stroke();x.restore()}
   // 국물
   const L=Math.max(.02,g.level);x.fillStyle='#f5e7c8';shape(0,L,0);x.fill();
   x.save();shape(0,L,0);x.clip();
