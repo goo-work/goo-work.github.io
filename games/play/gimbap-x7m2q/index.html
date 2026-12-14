@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-RBJSrM3rS7wCfY1c1go/HssATKeprb4/HQCa8W2Vy2c='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-5Y/wC2dSPV2bJLQt1iNMq3lqCkvz4mQ3d/hgiqWavnk='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>김밥 가게 (시험판)</title>
@@ -269,7 +269,11 @@ function drawCyl(a,cy,w,rad){
 function shadowed(fn,blur=14,oy=6,col='#00000040'){x.save();x.shadowColor=col;x.shadowBlur=blur;x.shadowOffsetY=oy;fn();x.restore()}
 
 // ---------- 가게 배경 ----------
+// 가게 배경 그림(김밥 디자인팀 Blender 렌더, 법무 gimbap-011 허락)
+const BG=new Image();BG.src='bg_shop.jpg';
+const bgOk=()=>BG.complete&&BG.naturalWidth>0;
 function drawWall(){
+  if(bgOk()){const k=Math.max(W/BG.naturalWidth,H/BG.naturalHeight),w=BG.naturalWidth*k,h=BG.naturalHeight*k;x.drawImage(BG,(W-w)/2,(H-h)/2,w,h);return}
   const g=x.createLinearGradient(0,0,0,counterY);g.addColorStop(0,'#fff3dc');g.addColorStop(1,'#f6e2bf');
   x.fillStyle=g;x.fillRect(0,0,W,counterY);
   // 아래쪽 벽 타일
@@ -288,6 +292,8 @@ function drawWall(){
   }
 }
 function drawCounter(){
+  if(bgOk()){const b=B.y-2,g=x.createLinearGradient(0,counterY,0,b);g.addColorStop(0,'#c4884f');g.addColorStop(1,'#9a6334');
+    x.fillStyle=g;x.fillRect(0,counterY,W,b-counterY);x.fillStyle='#dba36b';x.fillRect(0,counterY,W,5);x.fillStyle='#00000030';x.fillRect(0,b,W,6);return}
   const g=x.createLinearGradient(0,counterY,0,H);g.addColorStop(0,'#c4884f');g.addColorStop(1,'#9a6334');
   x.fillStyle=g;x.fillRect(0,counterY,W,H-counterY);
   x.fillStyle='#dba36b';x.fillRect(0,counterY,W,5);
