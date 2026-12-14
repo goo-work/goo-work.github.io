@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-U+50iwQIyQoXvAQ9lHu2ZUgUvO/j5I0cle6+ey9tL24='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-xjOd5j4BDyjn705oDqoWRG8CMNGwdb8CnJMQoJmI08k='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>붕어빵 가게</title>
@@ -276,18 +276,20 @@ const center=el=>{const r=el.getBoundingClientRect();return{x:r.left+r.width/2,y
 const GRADE=['덜 익음','아쉽','노릇','딱!'];
 function flyTo(from,to,src){const c=center(from),d=center(to),f=document.createElement('img');f.className='fly';f.src=src;f.style.left=c.x-32+'px';f.style.top=c.y-32+'px';$('fx').appendChild(f);requestAnimationFrame(()=>requestAnimationFrame(()=>{f.style.left=d.x-32+'px';f.style.top=d.y-32+'px';f.style.transform='scale(.6)'}));setTimeout(()=>f.remove(),380)}
 
+// 폰 진동: 소리를 끄면 진동도 끈다
+const buzz=p=>{if(!mute&&navigator.vibrate)try{navigator.vibrate(p)}catch{}};
 function handle(ev){
   for(const e of ev){
     const v=views[e.target];
     switch(e.kind){
       case'pour':SFX.pour();break;
       case'fill':SFX.fill();pop(v.el,FILL[run.molds[e.target].f].name,'gold');break;
-      case'flip':SFX.flip(e.value);pop(v.el,GRADE[e.value],e.value>=2?'gold':'bad');v.fish.style.transform='rotateY(90deg)';setTimeout(()=>v.fish.style.transform='',140);break;
+      case'flip':SFX.flip(e.value);buzz(12);pop(v.el,GRADE[e.value],e.value>=2?'gold':'bad');v.fish.style.transform='rotateY(90deg)';setTimeout(()=>v.fish.style.transform='',140);break;
       case'take':SFX.take();pop(v.el,GRADE[e.value],e.value>=2?'gold':'bad');flyTo(v.el,sEls[Math.max(0,run.warmer.length-1)],'img/fishgolden.webp');break;
       case'empty':SFX.bad();pop(v.el,'소가 없어 못 팔아요','bad');break;
       case'full':SFX.bad();pop(v.el,'보온대가 꽉 찼어요','bad');$('warm').classList.add('full');setTimeout(()=>$('warm').classList.remove('full'),600);break;
-      case'burnt':SFX.bad();pop(v.el,'탔다!','bad');break;
-      case'sell':{SFX.sell();const c=center(gEls[e.target].el);floatAt(c.x-16,c.y-30,'+'+e.value);const sm=document.createElement('img');sm.src='img/guestsmile.webp';sm.className='fly';sm.style.cssText=`left:${c.x-c.w/2}px;top:${c.y-c.h/2}px;width:${c.w}px;height:${c.h*.78}px;object-fit:contain;object-position:bottom;transition:all .6s`;$('fx').appendChild(sm);requestAnimationFrame(()=>requestAnimationFrame(()=>{sm.style.opacity='0';sm.style.transform='translateY(-20px)'}));setTimeout(()=>sm.remove(),650);break}
+      case'burnt':SFX.bad();buzz([40,40,40]);pop(v.el,'탔다!','bad');break;
+      case'sell':{SFX.sell();buzz(20);flyTo($('warm'),gEls[e.target].el,'img/bagfull.webp');const c=center(gEls[e.target].el);floatAt(c.x-16,c.y-30,'+'+e.value);const sm=document.createElement('img');sm.src='img/guestsmile.webp';sm.className='fly';sm.style.cssText=`left:${c.x-c.w/2}px;top:${c.y-c.h/2}px;width:${c.w}px;height:${c.h*.78}px;object-fit:contain;object-position:bottom;transition:all .6s`;$('fx').appendChild(sm);requestAnimationFrame(()=>requestAnimationFrame(()=>{sm.style.opacity='0';sm.style.transform='translateY(-20px)'}));setTimeout(()=>sm.remove(),650);break}
       case'short':{SFX.bad();const el=gEls[e.target].el;pop(el,'보온대에 없어요','bad');break}
       case'leave':SFX.leave();hintNow('손님이 기다리다 갔어요',1.5);break;
       case'guest':SFX.guest();break;
@@ -360,14 +362,18 @@ function render(){
 // 줄기: 시작은 0.12초에 내려오고, 멈추면 위부터 끊겨 0.15초에 떨어진다(디자인 dbung-005).
 const POUR_SEC=.55,STREAM_IN=.12,STREAM_OUT=.15;
 const ghost=$('ghost'),stream=$('stream');
-let dragging=false,dragId=null,px=0,py=0,rot=0,sGrow=0,sFall=0,sOn=false,sFrom={x:0,y:0},sTo={x:0,y:0};
-$('bowl').addEventListener('pointerdown',e=>{if(!run)return;e.preventDefault();audio();dragging=true;dragId=e.pointerId;px=e.clientX;py=e.clientY;ghost.style.display='block';try{$('bowl').setPointerCapture(e.pointerId)}catch{}});
+let dragging=false,dragId=null,pin=-1,px=0,py=0,rot=0,sGrow=0,sFall=0,sOn=false,sFrom={x:0,y:0},sTo={x:0,y:0};
+$('bowl').addEventListener('pointerdown',e=>{if(!run||pin>=0)return;e.preventDefault();audio();dragging=true;dragId=e.pointerId;px=e.clientX;py=e.clientY;ghost.style.display='block';try{$('bowl').setPointerCapture(e.pointerId)}catch{}});
 addEventListener('pointermove',e=>{if(dragging&&e.pointerId===dragId){px=e.clientX;py=e.clientY}});
-const endDrag=e=>{if(dragging&&(!e||e.pointerId===dragId)){dragging=false;ghost.style.display='none'}};
+// 빈 틀 위에서 손을 떼면 그 틀이 다 찰 때까지 그릇이 그 자리에서 마저 붓는다(잠깐 머물러야 하는 걸 몰라도 부어지게, qa-038)
+const endDrag=e=>{if(dragging&&(!e||e.pointerId===dragId)){dragging=false;const t=run?moldAt(px,py):-1;if(t>=0&&run.molds[t].state==='empty')pin=t;else ghost.style.display='none'}};
 addEventListener('pointerup',endDrag);addEventListener('pointercancel',endDrag);
 function moldAt(x,y){for(let i=0;i<MAX_MOLDS;i++){const c=center(views[i].el);if(Math.hypot(x-c.x,y-c.y)<=c.w*.45)return i}return -1}
 function pourFrame(dt){
-  const r=run,t=dragging&&r?moldAt(px,py):-1,pouring=t>=0&&r.molds[t].state==='empty';
+  const r=run;
+  if(pin>=0&&(!r||r.molds[pin].state!=='empty')){pin=-1;if(!dragging)ghost.style.display='none'}
+  if(pin>=0){const c=center(views[pin].el);px+=(c.x-px)*Math.min(1,dt*12);py+=(c.y-py)*Math.min(1,dt*12)}
+  const t=pin>=0?pin:dragging&&r?moldAt(px,py):-1,pouring=t>=0&&r.molds[t].state==='empty';
   // 그릇: 손가락보다 조금 위, 붓는 동안 주둥이(왼쪽) 쪽으로 기울고 1도쯤 흔들림
   const GW=120,GH=75,want=pouring?-38+Math.sin(performance.now()/110):0;
   rot+=(want-rot)*Math.min(1,dt*14);
@@ -403,14 +409,16 @@ function frame(now){
     while(acc>=1){acc--;const tp=taps;taps=[];run.ev=[];step(run,tp);handle(run.ev);if(run.tick>=DAY){endDay();return requestAnimationFrame(frame)}}
     render();
   }
-  requestAnimationFrame(frame);
+  // 시작 전에도 지금 가게의 틀 수가 보이게
+views.forEach((v,i)=>{v.el.classList.toggle('locked',i>=moldCount(save.shop));v.bar.style.display='none'});
+requestAnimationFrame(frame);
 }
 function startDay(){
   audio();$('ledger').hidden=true;$('title').hidden=true;
   run=newRun((Math.random()*2**31)|0,{...save.shop});views.forEach(v=>{v.fill=0;v.side=0});gEls.forEach(g=>g.id=null);sEls.forEach(s=>s.dataset.k='x');taps=[];acc=0;
 }
 function endDay(){
-  const r=run;run=null;dragging=false;ghost.style.display='none';stream.style.display='none';sGrow=0;if(pourG)pourG.gain.value=0;if(sizzG)sizzG.gain.value=0;
+  const r=run;run=null;dragging=false;pin=-1;ghost.style.display='none';stream.style.display='none';sGrow=0;if(pourG)pourG.gain.value=0;if(sizzG)sizzG.gain.value=0;
   const net=r.sales-r.costs;
   save.last={day:save.day,sales:r.sales,costs:r.costs,net,sold:r.sold,served:r.served,left:r.left,burnt:r.burnt,perfects:r.perfects,unsold:r.warmer.length};
   save.coins=Math.max(0,save.coins+net);save.best=Math.max(save.best,net);save.sold+=r.sold;save.day++;store();SFX.day();
@@ -418,9 +426,11 @@ function endDay(){
 }
 function ledger(){
   const L=save.last,P=$('paper');
+  views.forEach((v,i)=>v.el.classList.toggle('locked',i>=moldCount(save.shop)));
   let h=`<h1>${save.day}일째 아침</h1><p class="sub">${L?`어제는 붕어빵 ${L.sold}개를 손님 ${L.served}명에게 팔았어요`:'수레를 열기 전, 장부를 봐요'}</p>`;
   if(L)h+=`<div id="sum"><span>판 돈</span><b>${L.sales}</b><span>재료비 (반죽·소)</span><b>-${L.costs}</b>${L.unsold?`<span>못 판 붕어빵</span><b>${L.unsold}개</b>`:''}${L.left?`<span>그냥 간 손님</span><b>${L.left}명</b>`:''}${L.burnt?`<span>태운 것</span><b>${L.burnt}개</b>`:''}<span>딱 맞춘 것</span><b>${L.perfects}번</b><span class="tot">남은 돈</span><b class="tot">${L.net>=0?'+':''}${L.net}</b></div>`;
   h+=`<p class="have">가진 돈 ${save.coins}</p>`;
+  if(save.day>1)h+=`<p class="sub">지금까지 붕어빵 ${save.sold}개 · 하루 최고 ${save.best>=0?'+':''}${save.best}</p>`;
   for(const k in UP){const u=UP[k],lv=save.shop[k],max=u.costs.length,cost=u.costs[lv];
     h+=`<div class="up"><div><b>${u.name}<span class="lv">${max>1?Array.from({length:max},(_,j)=>`<i class="${j<lv?'on':''}"></i>`).join(''):''}</span></b><small>${u.desc}</small></div><button data-up="${k}" ${lv>=max||save.coins<cost?'disabled':''}>${lv>=max?'다 갖춤':cost+' 들여 사기'}</button></div>`}
   h+=`<div class="prices"><span>붕어빵 값<small>${PRICE[save.shop.price].tip}</small></span>${[-1,0,1].map(p=>`<button data-price="${p}" class="${save.shop.price===p?'on':''}">${PRICE[p].name}</button>`).join('')}</div>`;
@@ -433,6 +443,8 @@ function ledger(){
 $('start').onclick=()=>{audio();$('title').hidden=true;if(save.day>1)ledger();else startDay()};
 // 시험용: 주소 끝에 #auto를 붙이면 저절로 하루를 돈다(화면 확인용)
 if(location.hash==='#auto'){window.__bung={get run(){return run},taps:t=>taps.push(t),startDay,ledger,save,views}}
+// 시작 전에도 지금 가게의 틀 수가 보이게
+views.forEach((v,i)=>{v.el.classList.toggle('locked',i>=moldCount(save.shop));v.bar.style.display='none'});
 requestAnimationFrame(frame);
 }
 </script>
