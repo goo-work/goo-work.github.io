@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CrWhn6ukHoU71GLAiyMrZ9UM76W5QhXrKMdVFpt8efM='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-YyC4EVBLK9ZVbyK7KGrkAKrfRBD7iJwOIwsWPPV+IcA='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>딱 한 국자</title>
 <meta name="description" content="누르고 있으면 국물이 나오고, 떼면 멈춥니다. 흰 띠에 딱 맞추는 한 손 타이밍 게임.">
@@ -24,6 +24,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 .hud b.bump{animation:bump .35s}
 @keyframes bump{40%{transform:scale(1.35);color:#ffd36a}}
 .hud span{font-size:14px}
+.hud>div{background:#0c231eb3;border-radius:12px;padding:8px 12px}
 .hud div:last-child{text-align:right}
 #hearts{display:flex;gap:6px;justify-content:flex-end;height:34px;align-items:center}
 #hearts i{position:relative;width:24px;height:13px;margin-top:9px;border-radius:2px 2px 12px 12px;background:#6b4636;box-shadow:inset 0 3px 0 #fff1cf}
@@ -40,7 +41,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #logo{position:fixed;left:0;right:0;top:12%;margin:0;text-align:center;font:400 clamp(44px,11vmin,84px)/1 "Gasoek One","Malgun Gothic",sans-serif;color:#fff6e2;text-shadow:0 4px 0 #0c231e;pointer-events:none;transition:opacity .3s,transform .3s}
 #logo.off{opacity:0;transform:translateY(-20px)}
 #tip{position:fixed;left:16px;right:16px;bottom:max(84px,calc(env(safe-area-inset-bottom) + 76px));text-align:center;font-size:clamp(17px,2.6vmin,21px);font-weight:700;pointer-events:none;transition:opacity .2s}
-#tip span{display:inline-block;background:#0c231ecc;padding:9px 16px;border-radius:999px}
+#tip span{display:inline-block;padding:4px 8px;text-shadow:0 0 3px #0c231e,0 0 3px #0c231e,0 2px 6px #0c231e}
 #tip.pulse span{animation:pulse 1.4s infinite}
 @keyframes pulse{50%{transform:scale(1.06)}}
 #tip:empty,#tip.hide{opacity:0}
@@ -96,7 +97,8 @@ function tipText(){
   if(g.state==='ready')return g.served?'연속으로 딱 맞히면 점수가 올라가요':'꾹 누르고 있으면 국물이 나와요';
   return '';
 }
-function tip(){const s=tipText();if(s===tipNow)return;tipNow=s;const e=$('tip');e.innerHTML=s?'<span></span>':'';if(s)e.firstChild.textContent=s;e.classList.toggle('pulse',g.state==='menu'||(g.state==='ready'&&!g.served))}
+// 누르라는 안내는 단추로 오해하지 않게 알약 바탕 없이 맨글씨 + 손가락(design-060)
+function tip(){let s=tipText();if(/^꾹 누르/.test(s))s='👆 '+s;if(s===tipNow)return;tipNow=s;const e=$('tip');e.innerHTML=s?'<span></span>':'';if(s)e.firstChild.textContent=s;e.classList.toggle('pulse',g.state==='menu'||(g.state==='ready'&&!g.served))}
 
 // ---------- 소리 (파일 없이 직접 합성) ----------
 const MUTE='hanpan.ladle.mute';
@@ -226,8 +228,6 @@ const box=(a,b,w,h,r,f)=>{x.fillStyle=f;x.beginPath();x.roundRect(a,b,w,h,r);x.f
 const BG=new Image();let bgOk=false;BG.onload=()=>{bgOk=true};BG.src='bg.jpg';
 function wall(ty){
   if(bgOk){const cy=720,k=Math.max(W/1920,ty/cy,(H-ty)/(1080-cy));x.drawImage(BG,W/2-960*k,ty-cy*k,1920*k,1080*k);
-    // 불맛 때 화면에 옅은 남색(창문이 없으므로, 로블록스판과 같음)
-    if(g.fire>0){x.fillStyle='rgba(16,32,58,.18)';x.fillRect(0,0,W,H)}
     return}
   const gr=x.createLinearGradient(0,0,0,ty);gr.addColorStop(0,'#1c4a40');gr.addColorStop(1,'#3f8571');x.fillStyle=gr;x.fillRect(0,0,W,H);
   // 창호 문살
@@ -268,10 +268,17 @@ function bowl(cx,by){
     const a=y(g.target+g.band/2),b=y(g.target-g.band/2),w=half(g.target)+34*S;fx.band=(a+b)/2;
     if(g.state==='judge'&&g.good){x.save();x.shadowColor='#ffd36a';x.shadowBlur=24*S*(1-g.leave);x.fillStyle='#ffd36a55';x.fillRect(cx-w,a,w*2,b-a);x.restore()}
     x.fillStyle=g.state==='judge'?(g.good?'#b8f08a99':'#ff6a3d99'):'#ffffff55';x.fillRect(cx-w,a,w*2,b-a);
+    // 가운데 금색은 '딱' 범위(PERFECT), 불맛 중에는 띠 전체가 금색 + 위아래 갈색·흰 선(로블록스판과 같음)
+    const fever=g.fire>0&&g.state!=='menu'&&g.state!=='over',pf=fever?1:PERFECT,m=(a+b)/2,hh=(b-a)*pf/2;
+    x.fillStyle='#ffd36a8c';x.fillRect(cx-w,m-hh,w*2,hh*2);
+    if(fever){x.fillStyle='#3a2410';x.fillRect(cx-w,a-2,w*2,2);x.fillRect(cx-w,b,w*2,2);x.fillStyle='#fff';x.fillRect(cx-w,a,w*2,1);x.fillRect(cx-w,b-1,w*2,1)}
     x.fillStyle='#fff';for(const s of [-1,1]){x.beginPath();x.moveTo(cx+s*w,(a+b)/2);x.lineTo(cx+s*(w+17*S),(a+b)/2-11*S);x.lineTo(cx+s*(w+17*S),(a+b)/2+11*S);x.fill()}
   }
   // 넘침
   if(g.level>=1){x.strokeStyle='#f5e7c8';x.lineWidth=17*S;x.lineCap=x.lineJoin='round';for(const s of [-1,1]){x.beginPath();for(let f=1;f>=.3;f-=.05)x.lineTo(cx+s*(half(f)+14*S),y(f));x.stroke()}}
+  // 불맛 동안 그릇 앞 밑동에서 일렁이는 불꽃(로블록스판과 같은 크기·자리)
+  if(g.fire>0&&g.state!=='menu'&&g.state!=='over')for(let i=1;i<=9;i++){const fx0=cx+(i-5)*27*S,mid=1-Math.abs(i-5)/6,h=(38+34*mid)*S*(.75+.25*Math.sin(t*11+i*1.9)),w=24*S,base=by+16*S;
+    x.fillStyle=i%2?'#ff8a2f':'#ff5a1f';x.beginPath();x.roundRect(fx0-w/2,base-h,w,h,w/2);x.fill();x.fillStyle='#ffd36a';x.beginPath();x.roundRect(fx0-w/4,base-h*.55,w/2,h*.55,w/4);x.fill()}
   {x.textAlign='center';x.fillStyle='#fff6e2';x.font=`700 ${Math.max(15,17*S)}px "IBM Plex Sans KR","Malgun Gothic",sans-serif`;x.fillText(B.name+', '+B.tip,cx,by+54*S)}
   return sy;
 }
