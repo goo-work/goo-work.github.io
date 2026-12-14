@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-dk31ULbaX1eDJjeyjvOr+sexEq5m9UU9QjP1ncNnJFc='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-iOJVTD2xBK8veGkXAfoCYXr8BP700KUOxF0jiWCY1Rk='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>딱 한 국자</title>
 <meta name="description" content="누르고 있으면 국물이 나오고, 떼면 멈춥니다. 흰 띠에 딱 맞추는 한 손 타이밍 게임.">
@@ -291,9 +291,9 @@ function bowl(cx,by){
   x.fillStyle='#5f331f';x.beginPath();x.ellipse(cx+14*S,by+6*S,150*S,17*S,0,0,7);x.fill();
   // 불맛 동안 불꽃: 그릇 뒤에서 그릇 폭만큼 퍼져 바깥쪽이 그릇 옆을 타고 오른다. 국물을 가리지 않는다(로블록스판과 같음)
   const lit=g.fire>0&&g.state!=='menu'&&g.state!=='over';
-  // 불맛 불꽃 그림 3개: 굽 뒤에서 양옆으로 삐져나오게, 0.12초마다 바꿔 일렁임(design-065). 아래 끝은 굽 바닥선 위
-  if(lit&&art('flame-1')){const fw2=B.fw*2*S,kk=.8+.2*Math.max(0,Math.min(1,g.fire/FEVER_SEC)),fr=Math.floor(t/.12);
-    for(const [dx,hk,j] of [[-1,.17,0],[1,.17,2],[0,.22,1]]){const im=art('flame-'+(1+(fr+j)%4)),fh=h*hk*kk,fwd=fh*im.naturalWidth/im.naturalHeight;x.drawImage(im,cx+dx*(fw2/2+fw2*.35*.5)-fwd/2,by-fh,fwd,fh)}}
+  // 불맛 불꽃 그림: 그릇 몸통 양옆 바깥에 2개씩(안쪽 큰 것 높이 0.22, 바깥 작은 것 0.16), 아래 끝은 그릇 바닥선, 0.12초마다 바꿔 일렁임(design-065 2차)
+  if(lit&&art('flame-1')){const topW=2*(half(1)+17*S),kk=.8+.2*Math.max(0,Math.min(1,g.fire/FEVER_SEC)),fr=Math.floor(t/.12);
+    for(const s of [-1,1])for(const [hk,j] of [[.16,1],[.22,0]]){const im=art('flame-'+(1+(fr+j+(s>0?2:0))%4)),fh=h*hk*kk,fwd=fh*im.naturalWidth/im.naturalHeight,inner=cx+s*(topW/2+10*S),fxx=j?inner+s*(h*.22*.75*.7):inner;x.drawImage(im,fxx-fwd/2,by-fh,fwd,fh)}}
   else if(lit)for(let i=1;i<=9;i++){const fx0=cx+(i-5)*(B.half(0)*S+36*S)/4,side=Math.abs(i-5)/4,h=(30+56*side)*S*(.75+.25*Math.sin(t*11+i*1.9)),w=24*S,base=by-16*S+20*S;
     x.fillStyle=i%2?'#ff8a2f':'#ff5a1f';x.beginPath();x.roundRect(fx0-w/2,base-h,w,h,w/2);x.fill();x.fillStyle='#ffd36a';x.beginPath();x.roundRect(fx0-w/4,base-h*.55,w/2,h*.55,w/4);x.fill()}
   box(cx-B.fw*S,by-22*S,B.fw*2*S,24*S,10*S,B.foot);
@@ -312,10 +312,10 @@ function bowl(cx,by){
   // 고기와 파
   const sy=y(L),bob=Math.sin(t*3)*2*S,k=Math.min(1,half(L)/(92*S));
   if(art('meat')&&art('scallion-1')){
-    // 파 4개 + 고기 2점, 가로는 국물 면 반폭의 비율이라 좁은 그릇에서도 벽 안(design-065)
+    // 파 4개 + 고기 2점, 서로 떨어지게 고르게(파 ±0.62·±0.13, 고기 ±0.38). 가로는 국물 면 반폭의 비율이라 좁은 그릇에서도 벽 안(design-065)
     const topW=half(1)*2,hl=half(L),m=art('meat');
-    [[-.4,0],[.35,1]].forEach(([r,j],n)=>{const [sx0,sy0,sw,sh0]=MEAT[j],w=.17*topW,hh=w*sh0/sw;x.drawImage(m,sx0,sy0,sw,sh0,cx+r*hl-w/2,sy-2*S+bob*(n?1:-1)-hh/2,w,hh)});
-    [-.6,-.25,.15,.55].forEach((r,n)=>{const im=art('scallion-'+(1+n%3)),w=.11*topW,hh=w*im.naturalHeight/im.naturalWidth;x.drawImage(im,cx+r*hl-w/2,sy-2*S-bob*(n%2?1:-1)-hh/2,w,hh)});
+    [[-.38,0],[.38,1]].forEach(([r,j],n)=>{const [sx0,sy0,sw,sh0]=MEAT[j],w=.17*topW,hh=w*sh0/sw;x.drawImage(m,sx0,sy0,sw,sh0,cx+r*hl-w/2,sy-2*S+bob*(n?1:-1)-hh/2,w,hh)});
+    [-.62,-.13,.13,.62].forEach((r,n)=>{const im=art('scallion-'+(1+n%3)),w=.11*topW,hh=w*im.naturalHeight/im.naturalWidth;x.drawImage(im,cx+r*hl-w/2,sy-2*S-bob*(n%2?1:-1)-hh/2,w,hh)});
   }else{
   x.fillStyle='#b9765d';for(const d of [-44,2,46]){x.beginPath();x.ellipse(cx+d*k*S,sy+bob,25*k*S,8*S,d/300,0,7);x.fill()}
   x.lineWidth=4*S;for(let i=0;i<9;i++){x.strokeStyle=i%2?'#5fae4c':'#9bd66d';x.beginPath();x.ellipse(cx+(i*19-76)*k*S,sy-5*S-bob*(i%2?1:-1),7*S,4*S,0,0,7);x.stroke()}}
