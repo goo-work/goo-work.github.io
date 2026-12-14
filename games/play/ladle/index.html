@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-du2u+cavJyco4lUGEmvMHJ1I9SdE6MbBbaBUeS0MSH8='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8Rzv4nK8o7aSGbVjQoxokMTjijZvNNUpB7SW406962o='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>딱 한 국자</title>
 <meta name="description" content="누르고 있으면 국물이 나오고, 떼면 멈춥니다. 흰 띠에 딱 맞추는 한 손 타이밍 게임.">
@@ -33,7 +33,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #hearts i.off::after{background:#ffffff66}
 #say{position:fixed;left:0;right:0;top:15%;text-align:center;font:400 clamp(26px,6vmin,46px)/1.1 "Gasoek One","Malgun Gothic",sans-serif;pointer-events:none;opacity:0;transition:opacity .15s}
 #say.on{opacity:1}
-#panel{position:fixed;inset:0;display:grid;place-items:center;background:#0c231ed9;padding:20px}
+#panel{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:#0c231ed9;padding:20px}
 #panel[hidden]{display:none}
 /* 끝 화면 장부(로블록스판과 같음): 종이 한 장, 항목 줄, 합계, 최고 기록 도장 */
 .ledger{position:relative;width:min(320px,calc(100vw - 48px));margin:0 auto 20px;padding:14px 22px 16px;background:#f6e7c4;color:#3a2a1a;border-radius:6px;transform:rotate(-1.5deg);box-shadow:3px 9px 0 #000000a6;text-align:left}
@@ -49,7 +49,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #pz{position:fixed;top:max(16px,env(safe-area-inset-top));width:44px;height:44px;padding:0;border-radius:50%;background:#0c231e;border:2px solid #fff6e2;display:none;place-items:center}
 #pz.on{display:grid}
 #pz::before{content:'';width:14px;height:16px;border-left:5px solid #fff6e2;border-right:5px solid #fff6e2;box-sizing:border-box}
-#pause{position:fixed;inset:0;display:grid;place-items:center;background:#0c231ea6}
+#pause{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:#0c231ea6}
 #pause[hidden]{display:none}
 #pause>div{background:#1b3d33;border-radius:12px;padding:24px 32px;width:min(400px,calc(100vw - 32px));text-align:center}
 #pause h2{margin:0 0 20px;font:700 22px/1.2 "IBM Plex Sans KR","Malgun Gothic",sans-serif}
@@ -228,7 +228,7 @@ function judge(over){
     else lose(g.level<g.target?'모자라다':'너무 많다')}
   hud();
 }
-function lose(s){g.hearts--;g.combo=0;say(s);note(170,0,.3,'sine',.6,70);fx.shake=.4;if(navigator.vibrate)try{navigator.vibrate(60)}catch{}}
+function lose(s){g.hearts--;g.combo=0;say(s);note(170,0,.3,'sine',.6,70);fx.shake=.4;if(navigator.vibrate&&navigator.userActivation?.hasBeenActive)try{navigator.vibrate(60)}catch{}}
 function over(){
   g.state='over';const rec=g.score>best;
   (rec?[392,523,659,784]:[392,330,262]).forEach((f,i)=>note(f,i*.14,.45));
@@ -328,7 +328,7 @@ function bowl(cx,by){
     if(!fever){x.fillStyle='#10211d';for(let i=1;i<5;i++)x.fillRect(bx+bw*i/5-1,gy+gh/2-5*S,2,10*S)}
     x.textBaseline='alphabetic';
   }
-  {x.textAlign='center';x.fillStyle='#fff6e2';x.font=`700 ${Math.max(15,17*S)}px "IBM Plex Sans KR","Malgun Gothic",sans-serif`;x.textBaseline='middle';x.fillText(B.name+', '+B.tip,cx,H<=420?by+17*S+Math.max(22*S,22)+14:by+54*S);x.textBaseline='alphabetic'}
+  if(g.state!=='over'){x.textAlign='center';x.fillStyle='#fff6e2';x.font=`700 ${Math.max(15,17*S)}px "IBM Plex Sans KR","Malgun Gothic",sans-serif`;x.textBaseline='middle';x.fillText(B.name+', '+B.tip,cx,H<=420?by+17*S+Math.max(22*S,22)+14:by+54*S);x.textBaseline='alphabetic'}
   return sy;
 }
 function ladle(cx,top,sy,on){
