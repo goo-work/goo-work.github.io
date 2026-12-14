@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-pDpnupRZpiOvO9xuiQ2wpIlAY+fPDWuy6SMUPLbv7pg='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CX5nhJLWMLupiojHMj55ekUnNtFQcjq3qILha3XAYaE='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>딱 한 국자</title>
 <meta name="description" content="누르고 있으면 국물이 나오고, 떼면 멈춥니다. 흰 띠에 딱 맞추는 한 손 타이밍 게임.">
@@ -172,6 +172,7 @@ function start(first){
 function down(){if(g.state==='menu'){start(true);g.state='pour';return}if(g.state==='ready'&&g.slide<.25)g.state='pour'}
 // 손을 떼면 그 자리가 결과(로블록스판 DRIP 0). 0.1초 이하로 짧게 누른 것은 붓기 취소: 판정 없음, 남은 그릇 그대로
 function up(){if(g.state!=='pour')return;if(g.held<=TAP){g.level=g.from;g.held=0;g.state='ready';return}judge(false)}
+// 점수는 판정 글(좋다 +N) 한 곳에만 보인다(qa S4: 같은 숫자가 두 번 보이던 것)
 function judge(over){
   const off=Math.abs(g.level-g.target),half=g.band/2,fever=g.fire>0;g.state='judge';g.wait=.9;g.good=false;
   if(fever)g.fire=Math.max(0,g.fire-(g.held+BOWL_GAP));
@@ -180,11 +181,11 @@ function judge(over){
     g.combo++;g.top=Math.max(g.top||0,g.combo);g.served++;let p=B.pts+Math.min(g.combo,5);
     if(fever)p*=2;else if(++g.streak>=5){g.streak=0;g.fire=FEVER_SEC}
     g.score+=p;g.good=true;say(g.fire>0&&!fever?'불맛 시간':g.combo>2?g.combo+'연속 딱 +'+p:'딱 맞다 +'+p);const f=SCALE[Math.min(g.combo,5)-1];note(f);note(f*1.5,.09,.5);note(f*2,.18,.6,'sine',.12);
-    burst(18+g.combo*4,i=>({y:fx.band,x:fx.cx+(Math.random()-.5)*160*S,col:i%3?'#ffd36a':'#fff6e2',vy:-160-Math.random()*260,g:420,r:2+Math.random()*4,star:1}));floatText('+'+p,'#ffd36a');bump()}
+    burst(18+g.combo*4,i=>({y:fx.band,x:fx.cx+(Math.random()-.5)*160*S,col:i%3?'#ffd36a':'#fff6e2',vy:-160-Math.random()*260,g:420,r:2+Math.random()*4,star:1}));bump()}
   else{g.combo=0;g.streak=0;
     // 불맛 중 실수도 평소처럼 그릇이 깎인다(로블록스판과 같음)
     if(over)lose('넘쳤다');
-    else if(inBand){g.served++;g.score+=B.pts;g.good=true;say('좋다 +'+B.pts);note(392,0,.25);floatText('+'+B.pts,'#fff6e2');bump()}
+    else if(inBand){g.served++;g.score+=B.pts;g.good=true;say('좋다 +'+B.pts);note(392,0,.25);bump()}
     else lose(g.level<g.target?'모자라다':'너무 많다')}
   hud();
 }
@@ -216,7 +217,13 @@ function step(dt){
 }
 // ---------- 그리기 ----------
 const box=(a,b,w,h,r,f)=>{x.fillStyle=f;x.beginPath();x.roundRect(a,b,w,h,r);x.fill()};
+// 새 안 1 배경 그림(선반·고추 타래, 로블록스판과 같음. ChatGPT 생성, 법무 허락 2026-12-14). 그림 속 나무 상 윗면(1080 기준 720)을 게임의 상 높이에 맞춘다
+const BG=new Image();let bgOk=false;BG.onload=()=>{bgOk=true};BG.src='bg.jpg';
 function wall(ty){
+  if(bgOk){const cy=720,k=Math.max(W/1920,ty/cy,(H-ty)/(1080-cy));x.drawImage(BG,W/2-960*k,ty-cy*k,1920*k,1080*k);
+    // 불맛 때 화면에 옅은 남색(창문이 없으므로, 로블록스판과 같음)
+    if(g.fire>0){x.fillStyle='rgba(16,32,58,.18)';x.fillRect(0,0,W,H)}
+    return}
   const gr=x.createLinearGradient(0,0,0,ty);gr.addColorStop(0,'#1c4a40');gr.addColorStop(1,'#3f8571');x.fillStyle=gr;x.fillRect(0,0,W,H);
   // 창호 문살
   const w=150*S,h=230*S;
