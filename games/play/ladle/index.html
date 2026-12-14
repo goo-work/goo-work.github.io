@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-m5w/oVNYrr9QbDzSCSzPeeVBMYxVPzvldqlwOexGpJQ='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-5xsAxx47Jez5axNkuhF1zPVgk29FnGLUh8xbGSumxNQ='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>딱 한 국자</title>
 <meta name="description" content="누르고 있으면 국물이 나오고, 떼면 멈춥니다. 흰 띠에 딱 맞추는 한 손 타이밍 게임.">
@@ -291,7 +291,7 @@ function bowl(cx,by){
     if(fever){let left=g.fire-Math.min(BOWL_GAP,t-(g.fireAt||t));if(g.state==='pour')left=g.fire-BOWL_GAP-g.held;k=Math.max(0,Math.min(1,left/FEVER_SEC))}
     box(gx,gy,gw,gh,gh/2,'#10211de0');
     if(fever){x.strokeStyle='#ff8a3d';x.lineWidth=2;x.beginPath();x.roundRect(gx,gy,gw,gh,gh/2);x.stroke()}
-    x.textAlign='left';x.textBaseline='middle';x.fillStyle=fever?'#ff8a3d':'#ffd36a';x.font=`400 ${Math.round(fever?Math.max(16,18*S):Math.max(14,14*S))}px "Gasoek One","Malgun Gothic",sans-serif`;
+    x.textAlign='left';x.textBaseline='middle';x.fillStyle=fever?'#ff8a3d':'#ffd36a';x.font=`700 ${Math.round(fever?Math.max(16,18*S):Math.max(14,14*S))}px "IBM Plex Sans KR","Malgun Gothic",sans-serif`;
     const lab=fever?'불맛 ×2':'불맛';x.fillText(lab,gx+Math.max(10*S,8),gy+gh/2+1);
     const bx=gx+Math.max(10*S,8)+x.measureText(lab).width+8*S,bw=gx+gw-12*S-bx;
     box(bx,gy+gh/2-5*S,bw,10*S,5*S,'#4a5f57');if(k>0)box(bx,gy+gh/2-5*S,bw*k,10*S,5*S,fever?'#ff8a3d':'#ffd36a');
