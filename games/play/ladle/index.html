@@ -70,11 +70,12 @@ let g={state:'menu',score:0,served:0,hearts:3,combo:0,level:.3,target:.66,band:.
 
 // 그릇: half(f)=높이 f(0~1)에서의 반폭, fill(f)=클수록 천천히 차오름, from=이만큼 낸 뒤부터 나옴
 const area=half=>f=>(half(f)/118)**2;
-const brass=f=>60+85*f**.6,jar=f=>78+62*Math.sin(Math.PI*(.12+.8*f));
+// 놋그릇은 비커처럼 곧은 통, 푸른 단지는 허리가 잘록(2026-12-14 성민님, 로블록스판과 같은 모양)
+const brass=f=>94,jar=f=>116.4*(1-.4*Math.sin(Math.PI*Math.min(1,Math.max(0,f))));
 const BOWLS=[
   {name:'뚝배기',tip:'고르게 차오름',from:0,half:f=>92+50*Math.sqrt(f),fill:f=>.75+.5*f,out:'#2b2728',inn:'#4a4243',foot:'#1d1a1b',fw:96},
-  {name:'놋그릇',tip:'바닥은 빠르고 위는 느림',from:3,half:brass,fill:area(brass),out:'#d9a53a',inn:'#86601c',foot:'#a87a24',fw:62,line:'#f3cf74'},
-  {name:'푸른 단지',tip:'목에서 다시 빨라짐',from:7,half:jar,fill:area(jar),out:'#3a5f96',inn:'#22385c',foot:'#2a4670',fw:92,line:'#a9c6ee'},
+  {name:'놋그릇',tip:'고르게 빨리 차오름',from:3,half:brass,fill:area(brass),out:'#d9a53a',inn:'#86601c',foot:'#a87a24',fw:76,line:'#f3cf74'},
+  {name:'푸른 단지',tip:'허리에서 빨라짐',from:7,half:jar,fill:area(jar),out:'#3a5f96',inn:'#22385c',foot:'#2a4670',fw:86,line:'#a9c6ee'},
 ];
 let B=BOWLS[0];
 // 처음 몇 그릇은 화면 아래에 한 줄씩 알려 주고, 익히면 더 안 보인다
