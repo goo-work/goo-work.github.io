@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/mjBQiEJ7u55ydVwkarbkPNfRp6tC9oda9YU/iAR5hY='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-s0afe/J1MH3qAFQnAbMeOiIeLO/Uq5E42zGq5tZMyMw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>딱 한 국자</title>
 <meta name="description" content="누르고 있으면 국물이 나오고, 떼면 멈춥니다. 흰 띠에 딱 맞추는 한 손 타이밍 게임.">
@@ -48,6 +48,8 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #tip:empty,#tip.hide{opacity:0}
 /* 넓은 화면에서는 그릇 이름 글자 아래로 내린다 */
 @media(min-width:700px){#tip{bottom:max(18px,env(safe-area-inset-bottom))}}
+/* 가로로 누운 폰(높이 420 이하): 그릇 이름과 안내가 겹치지 않게 안내를 바닥에 붙이고, 제목은 국자 손잡이를 피해 작고 위로 */
+@media(max-height:420px){#tip{bottom:max(2px,env(safe-area-inset-bottom))}#tip span{padding:2px 8px}#logo{top:5%;font-size:clamp(34px,10vmin,44px)}}
 button{font:700 18px/1 "IBM Plex Sans KR","Malgun Gothic",sans-serif;color:#24100a;background:#ff7a4f;border:0;border-radius:8px;padding:17px 34px;cursor:pointer}
 button:hover{background:#ff9370}
 #snd{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));padding:14px 16px;font-size:15px;color:#fff6e2;background:#0c231ee6}
@@ -296,7 +298,7 @@ function bowl(cx,by){
     if(!fever){x.fillStyle='#10211d';for(let i=1;i<5;i++)x.fillRect(bx+bw*i/5-1,gy+gh/2-5*S,2,10*S)}
     x.textBaseline='alphabetic';
   }
-  {x.textAlign='center';x.fillStyle='#fff6e2';x.font=`700 ${Math.max(15,17*S)}px "IBM Plex Sans KR","Malgun Gothic",sans-serif`;x.textBaseline='middle';x.fillText(B.name+', '+B.tip,cx,by+54*S);x.textBaseline='alphabetic'}
+  {x.textAlign='center';x.fillStyle='#fff6e2';x.font=`700 ${Math.max(15,17*S)}px "IBM Plex Sans KR","Malgun Gothic",sans-serif`;x.textBaseline='middle';x.fillText(B.name+', '+B.tip,cx,H<=420?by+39*S+12:by+54*S);x.textBaseline='alphabetic'}
   return sy;
 }
 function ladle(cx,top,sy,on){
@@ -317,7 +319,7 @@ function steam(cx,sy){
   for(let i=0;i<3;i++){const p=(t*.35+i/3)%1;x.strokeStyle=`rgba(255,250,235,${.28*Math.sin(p*Math.PI)})`;const a=cx+(i-1)*62*S,b=sy-24*S-p*90*S;x.beginPath();x.moveTo(a,b);x.bezierCurveTo(a+18*S,b-20*S,a-18*S,b-36*S,a+4*S,b-58*S);x.stroke()}
 }
 function draw(){
-  const ty=H*.5+95*S,cx=W/2,by=ty+64*S,sh=fx.shake>0?fx.shake*22*S:0;
+  const ty=H*.5+95*S-(H<=420?16:0),cx=W/2,by=ty+64*S,sh=fx.shake>0?fx.shake*22*S:0;
   x.save();x.translate((Math.random()-.5)*sh,(Math.random()-.5)*sh);wall(ty);
   const off=g.slide*g.slide*W*.8-(g.leave||0)**2*W*.8;
   x.save();x.translate(off,0);const sy=bowl(cx,by);steam(cx,sy);x.restore();
