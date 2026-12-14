@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-S6KXN6YnX41/TYQv9o1wMKLxs/uT3QMP8gE9M5Pyy/A='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Tnn2WHGWU1Sk4r6cXYGF6V3wp+LOCsneoA4rWD1lU+g='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>딱 한 국자</title>
 <meta name="description" content="누르고 있으면 국물이 나오고, 떼면 멈춥니다. 흰 띠에 딱 맞추는 한 손 타이밍 게임.">
@@ -86,6 +86,9 @@ button{font:700 18px/1 "IBM Plex Sans KR","Malgun Gothic",sans-serif;color:#2410
 button:hover{background:#ff9370}
 #snd{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));padding:14px 16px;font-size:15px;color:#fff6e2;background:#0c231ee6}
 #snd:hover{background:#17392f}
+/* 소리 단추 아이콘(design-068): 44 이상 ~ 52*S 정사각, 아이콘 28*S. 그림을 못 불러오면 글자 단추로 */
+#snd.ico{padding:0;width:max(44px,calc(52px*var(--s,1)));height:max(44px,calc(52px*var(--s,1)));display:grid;place-items:center}
+#snd.ico img{width:calc(28px*var(--s,1));height:calc(28px*var(--s,1));display:block}
 button:focus-visible{outline:3px solid #fff6e2;outline-offset:3px}
 </style>
 </head>
@@ -165,7 +168,8 @@ function pourSound(){
   tone.frequency.setTargetAtTime(420+g.level*1300,a,.03);
 }
 const SCALE=[392,440,523,587,659];
-function sndLabel(){$('snd').textContent=mute?'소리 켜기':'소리 끄기'}
+const SND={on:new Image(),off:new Image(),ok:0};for(const k of ['on','off']){SND[k].onload=()=>{if(++SND.ok===2)sndLabel()};SND[k].src='art/sound-'+k+'.png';SND[k].alt=''}
+function sndLabel(){const b=$('snd'),t=mute?'소리 켜기':'소리 끄기';b.setAttribute('aria-label',t);b.title=t;if(SND.ok===2){b.classList.add('ico');b.replaceChildren(mute?SND.off:SND.on)}else b.textContent=t}
 function toggle(){mute=!mute;try{localStorage.setItem(MUTE,mute?'1':'0')}catch{}if(!mute)audio();if(ac)out.gain.setTargetAtTime(mute?0:.5,ac.currentTime,.01);sndLabel()}
 
 // 연출: 튀는 국물, 반짝이, 떠오르는 점수
