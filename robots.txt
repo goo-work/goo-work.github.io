@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://goo-work.github.io/sitemap.xml

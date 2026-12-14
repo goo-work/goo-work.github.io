@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>연표 한 줄</title>
+<meta name="description" content="한국사 사건 하나를 연표 알맞은 자리에 끼워 넣는, 설치 없는 순서 맞히기 게임.">
+<meta property="og:title" content="연표 한 줄">
+<meta property="og:description" content="한국사 사건 하나를 연표 알맞은 자리에 끼워 넣는, 설치 없는 순서 맞히기 게임.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://goo-work.github.io/games/img/timeline/wide.webp">
 <link rel="icon" href="../../../shared/logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -49,6 +54,10 @@ li.gap button:hover{border-color:#b8432f;color:#b8432f;background:#fffaf0}
 .off li.gap{display:none}
 #say{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%);background:#2a211b;color:#fffaf0;padding:12px 20px;border-radius:10px;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none;text-align:center;max-width:90vw}
 #say.on{opacity:1}
+/* 맞고 틀림은 화면 아래 알림 대신 비어 있는 카드 자리에 보여 준다(연표 칸을 가리지 않게) */
+.card.res{text-align:center;color:#fffaf0}
+.card.res.ok{background:#3f7d63}
+.card.res.bad{background:#b8432f}
 #say.ok{background:#3f7d63}
 #say.bad{background:#b8432f}
 .card.deal{animation:deal .35s cubic-bezier(.2,1.4,.5,1)}
@@ -162,7 +171,7 @@ function hud(){
   $('hearts').setAttribute('aria-label','남은 기회 '+hearts);
   $('streak').textContent=streak>1?streak+'연속':'';$('streak').classList.toggle('hot',streak>=5);
 }
-let sayT;function say(s,k){const e=$('say');e.textContent=s;e.className='on '+(k||'');clearTimeout(sayT);sayT=setTimeout(()=>e.className='',1500)}
+function say(s,k){const c=$('card');c.className='card res '+(k||'');c.textContent=s}
 function draw(mark,cls){
   const g=i=>`<li class="gap"><button data-i="${i}">${i===0?'맨 앞':i===line.length?'맨 뒤':'이 사이'}</button></li>`;
   let prev=null;
@@ -174,7 +183,7 @@ function draw(mark,cls){
   $('mini').querySelectorAll('i').forEach(t=>t.onclick=()=>{const ev=$('line').querySelectorAll('li.ev')[+t.dataset.k];ev&&ev.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'})});
   seen();
 }
-function show(){const c=$('card');c.classList.remove('deal');void c.offsetWidth;if(cur){c.innerHTML=`${esc(cur[1])}<small>${esc(cur[2])}</small>`;c.classList.add('deal')}}
+function show(){const c=$('card');c.className='card';void c.offsetWidth;if(cur){c.innerHTML=`${esc(cur[1])}<small>${esc(cur[2])}</small>`;c.classList.add('deal')}}
 function next(){cur=deck.pop();if(!cur){end(true);return}show();$('line').classList.remove('off');busy=false;
   if(!learned)tip(placed===0?'아래 연표에서 이 사건이 들어갈 칸을 누르세요':placed===1?'놓을수록 칸이 촘촘해져요':'세 번 틀리면 끝나요',placed===0)}
 function put(i){
@@ -196,7 +205,7 @@ function end(all){
   $('pp').innerHTML=esc((all?'모든 사건을 다 놓았습니다. ':`사건 ${line.length}개로 연표를 만들었습니다. `)+(rec&&score?'최고 기록입니다.':`최고 기록은 ${best}점입니다.`)+(top>1?` 가장 길게 ${top}번 연속 맞혔습니다.`:''))
     +(miss.length?`<span class="miss"><b>헷갈린 사건</b>${miss.map(m=>`<span><time>${yr(m[0])}</time>${esc(m[1])}</span>`).join('')}</span>`:'')
     +'<span class="hint">바깥을 누르면 만든 연표를 볼 수 있습니다.</span>';
-  $('card').innerHTML='끝났습니다 <button id="again" class="again">다시 하기</button>';$('again').onclick=start;
+  $('card').className='card';$('card').innerHTML='끝났습니다 <button id="again" class="again">다시 하기</button>';$('again').onclick=start;
   $('go').textContent='다시 하기';$('panel').hidden=false;$('go').focus();hud();
 }
 function start(){
@@ -212,6 +221,8 @@ function seen(){const L=$('line'),a=L.getBoundingClientRect(),ts=$('mini').child
 $('line').addEventListener('scroll',seen,{passive:true});addEventListener('resize',seen);
 // 가로 연표에서는 마우스 휠로 옆으로 넘긴다
 $('line').addEventListener('wheel',e=>{if(!wide()||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;e.preventDefault();$('line').scrollLeft+=e.deltaY},{passive:false});
+// 뒤로 가기로 돌아왔을 때 지난 판이 이어지지 않게 새로 연다
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 // 첫 화면에서 바로 한 판이 시작된다
 start();
 }

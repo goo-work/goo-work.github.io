@@ -84,7 +84,9 @@ main:focus-visible{outline:0}
 .card p{color:var(--soft);margin:4px 0 14px}
 .mine{position:relative;height:26px;border-radius:6px;background:#00000026;overflow:hidden;margin:0 0 14px;border:1px dashed currentColor}
 .mine span{position:absolute;inset:0 auto 0 0;background:#ff6a3d}
-.mine b{position:relative;display:block;padding:0 10px;font-size:14px;line-height:24px;color:#fff;text-shadow:0 1px 2px #0009}
+.mine b{position:relative;display:block;padding:0 10px;font-size:14px;line-height:24px;color:#221a16}
+/* 디자인팀 접근성: 흰 글씨는 주황 위 대비 2.9:1이라 짙은 글씨로(6:1). 문의 링크는 누르는 칸 24px 이상 */
+.foot a{display:inline-block;padding:4px 0}
 .me{border:2px dashed #ff6a3d;border-radius:12px;margin:24px clamp(20px,4vw,56px) 28px;padding:20px}
 .me .parts{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0 0;font-size:13px;opacity:.85}
 .me .parts b{font-weight:700}
@@ -173,6 +175,15 @@ figcaption{color:var(--soft);font-size:14px;margin-top:8px}
   .hero::after{background:linear-gradient(to top,var(--g) 30%,color-mix(in srgb,var(--g) 85%,transparent) 46%,transparent 66%)}
   .hero.baked{max-height:none;min-height:470px}
   .hero.baked picture img{height:auto;aspect-ratio:1}
+  /* 밝은 화면(앱·웹)은 그림 위에 큰 제목이 겹치면 안 읽혀서, 그림을 위로 줄이고 글은 그 아래에 둔다 */
+  [data-look=light] .hero{display:flex;flex-direction:column;height:auto;min-height:0}
+  [data-look=light] .hero picture{position:relative;inset:auto;display:block;height:min(78vw,380px);flex:none;margin-bottom:6px;-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)}
+  [data-look=light] .hero picture img{position:absolute;inset:0;height:100%}
+  [data-look=light] .hero::after{display:none}
+  /* 위쪽 작품 줄: 좁은 폰에서도 잘리지 않게 줄이고, 넘치면 끝을 흐리게 해 밀어서 보게 한다 */
+  .list{gap:2px;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 18px),transparent);padding-right:14px}
+  .list a{padding:3px}
+  .list img{width:32px;height:32px}
   .copy{padding-bottom:22px}
   .copy p{font-size:17px}
   .two{grid-template-columns:minmax(0,1fr)}
