@@ -26,8 +26,10 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 .hud span{font-size:14px}
 .hud div:last-child{text-align:right}
 #hearts{display:flex;gap:6px;justify-content:flex-end;height:34px;align-items:center}
-#hearts i{width:20px;height:20px;border-radius:50%;background:#ff6a3d}
-#hearts i.off{background:none;border:2px solid #ffffff66}
+#hearts i{position:relative;width:24px;height:13px;margin-top:9px;border-radius:2px 2px 12px 12px;background:#6b4636;box-shadow:inset 0 3px 0 #fff1cf}
+#hearts i::after{content:'';position:absolute;left:8px;bottom:-3px;width:8px;height:3px;border-radius:2px;background:#4a2f24}
+#hearts i.off{background:none;box-shadow:none;border:2px solid #ffffff66;border-top:0}
+#hearts i.off::after{background:#ffffff66}
 #say{position:fixed;left:0;right:0;top:15%;text-align:center;font:400 clamp(26px,6vmin,46px)/1.1 "Gasoek One","Malgun Gothic",sans-serif;pointer-events:none;opacity:0;transition:opacity .15s}
 #say.on{opacity:1}
 #panel{position:fixed;inset:0;display:grid;place-items:center;background:#0c231ed9;padding:20px}
@@ -87,7 +89,7 @@ function tipText(){
   if(learned)return '';
   if(g.state==='pour')return '흰 띠에 닿기 조금 전에 손을 떼요';
   if(g.state==='drip')return '손을 떼도 조금 더 흘러요';
-  if(g.state==='judge')return g.good?'띠 한가운데일수록 점수가 커요':'하트 셋을 다 잃으면 장사 끝';
+  if(g.state==='judge')return g.good?'띠 한가운데일수록 점수가 커요':'남은 그릇을 다 잃으면 장사 끝';
   if(g.state==='ready')return g.served?'연속으로 딱 맞히면 점수가 올라가요':'꾹 누르고 있으면 국물이 나와요';
   return '';
 }
@@ -135,7 +137,7 @@ addEventListener('resize',size);size();
 function hud(){
   $('score').textContent=g.score;$('best').textContent='최고 '+best;
   $('hearts').innerHTML=[0,1,2].map(i=>`<i class="${i<g.hearts?'':'off'}"></i>`).join('');
-  $('hearts').setAttribute('aria-label','남은 기회 '+g.hearts);
+  $('hearts').setAttribute('aria-label','남은 그릇 '+g.hearts);
   $('combo').textContent=g.combo>1?g.combo+'번 연속 딱':'';
 }
 let sayT;function say(s){$('say').textContent=s;$('say').classList.add('on');clearTimeout(sayT);sayT=setTimeout(()=>$('say').classList.remove('on'),850)}
