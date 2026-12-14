@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-yATRZJEe2zjqqMUx95PcECGUx6Sk1Ufx/B69wyZplqs='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-S6KXN6YnX41/TYQv9o1wMKLxs/uT3QMP8gE9M5Pyy/A='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>딱 한 국자</title>
 <meta name="description" content="누르고 있으면 국물이 나오고, 떼면 멈춥니다. 흰 띠에 딱 맞추는 한 손 타이밍 게임.">
@@ -24,6 +24,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 .hud b.bump{animation:bump .35s}
 @keyframes bump{40%{transform:scale(1.35);color:#ffd36a}}
 .hud span{font-size:14px}
+#combo{color:#ffd36a}
 .hud>div{background:#0c231eb3;border-radius:12px;padding:8px 12px}
 .hud div:last-child{text-align:right}
 /* 남은 그릇: 새 안 1 그림(design-065). 칸 44x32*S, 간격 6*S. 빈 칸은 입구에 크림 타원을 깔아 짙은 판 위에서도 보이게 */
@@ -183,7 +184,7 @@ function hud(){
   const play=['ready','pour','drip','judge'].includes(g.state);$('pz').classList.toggle('on',play&&!g.paused);
   const r=$('hr').getBoundingClientRect();$('pz').style.left=(r.left-12-44)+'px';$('pz').style.top=(r.top+r.height/2-22)+'px';
 }
-let sayT;function say(s){$('say').textContent=s;$('say').classList.add('on');clearTimeout(sayT);sayT=setTimeout(()=>$('say').classList.remove('on'),850)}
+let sayT;function say(s,col){$('say').textContent=s;$('say').style.color=col||'';$('say').classList.add('on');clearTimeout(sayT);sayT=setTimeout(()=>$('say').classList.remove('on'),850)}
 // 높이·목표·띠·빠르기(로블록스판 Rules.nextBowl과 같음). 처음 8그릇은 띠 그대로, 그 뒤 천천히 좁아져 가장 좁을 때 9%
 // 시험 스위치(QA): 로컬(localhost·127.0.0.1)에서만 켜진다. 라이브 주소에서는 주소 뒤에 붙여도 절대 안 켜진다
 // ?fire=1 판 시작하자마자 불맛 10초, ?bowl=1~4 그 그릇만 나옴
@@ -227,7 +228,8 @@ function judge(over){
   if(!over&&(off<=half*PERFECT||(fever&&inBand))){
     g.combo++;g.top=Math.max(g.top||0,g.combo);g.served++;let p=B.pts+Math.min(g.combo,5);
     if(fever)p*=2;else if(++g.streak>=5){g.streak=0;g.fire=FEVER_SEC}
-    g.score+=p;g.good=true;say(g.fire>0&&!fever?'불맛 시간':g.combo>2?g.combo+'연속 딱 +'+p:'딱 맞다 +'+p);const f=SCALE[Math.min(g.combo,5)-1];note(f);note(f*1.5,.09,.5);note(f*2,.18,.6,'sine',.12);
+    g.score+=p;g.good=true;// 연속 딱 글씨는 노란색(성민님 12-15)
+    say(g.fire>0&&!fever?'불맛 시간':g.combo>2?g.combo+'연속 딱 +'+p:'딱 맞다 +'+p,g.combo>2&&!(g.fire>0&&!fever)?'#ffd36a':'');const f=SCALE[Math.min(g.combo,5)-1];note(f);note(f*1.5,.09,.5);note(f*2,.18,.6,'sine',.12);
     burst(18+g.combo*4,i=>({y:fx.band,x:fx.cx+(Math.random()-.5)*160*S,col:i%3?'#ffd36a':'#fff6e2',vy:-160-Math.random()*260,g:420,r:2+Math.random()*4,star:1}));bump()}
   else{g.combo=0;g.streak=0;
     // 불맛 중 실수도 평소처럼 그릇이 깎인다(로블록스판과 같음)
@@ -307,8 +309,7 @@ function bowl(cx,by){
   else if(lit)for(let i=1;i<=9;i++){const fx0=cx+(i-5)*(B.half(0)*S+36*S)/4,side=Math.abs(i-5)/4,h=(30+56*side)*S*(.75+.25*Math.sin(t*11+i*1.9)),w=24*S,base=by-16*S+20*S;
     x.fillStyle=i%2?'#ff8a2f':'#ff5a1f';x.beginPath();x.roundRect(fx0-w/2,base-h,w,h,w/2);x.fill();x.fillStyle='#ffd36a';x.beginPath();x.roundRect(fx0-w/4,base-h*.55,w/2,h*.55,w/4);x.fill()}
   box(cx-B.fw*S,by-22*S,B.fw*2*S,24*S,10*S,B.foot);
-  // 놋그릇 비커 주둥이: 45도 마름모를 그릇 몸통 뒤에 그려 바깥 꼭짓점만 나오게(design-058 수정, 로블록스판과 같음). 그림만
-  if(B.name==='놋그릇'){const sx=cx-half(1)-17*S+2*S,sy2=y(1.04)-2*S;x.save();x.translate(sx,sy2);x.rotate(Math.PI/4);x.fillStyle='#f0c65e';x.strokeStyle='#a87a24';x.lineWidth=2*S;x.beginPath();x.roundRect(-9*S,-9*S,18*S,18*S,2*S);x.fill();x.stroke();x.restore()}
+  // 놋그릇 주둥이 마름모는 뺐다(2026-12-15 성민님)
   x.fillStyle=B.out;shape(0,1.04,17*S);x.fill();
   if(B.line){x.save();x.clip();x.fillStyle=B.line;x.fillRect(cx-170*S,y(1.04),340*S,5*S);x.fillRect(cx-170*S,y(.2),340*S,4*S);x.restore()}
   x.fillStyle=B.inn;shape(0,1.0,4*S);x.fill();
@@ -345,6 +346,8 @@ function bowl(cx,by){
   // 넘침
   if(g.level>=1){x.strokeStyle='#f5e7c8';x.lineWidth=17*S;x.lineCap=x.lineJoin='round';for(const s of [-1,1]){x.beginPath();for(let f=1;f>=.3;f-=.05)x.lineTo(cx+s*(half(f)+14*S),y(f));x.stroke()}}
   // 불맛 게이지(로블록스판과 같음): 그릇 바로 아래 짙은 판. 평소엔 '불맛'과 5칸(딱 5연속까지), 불맛 중엔 '불맛 ×2'와 남은 시간
+  // 게이지와 그릇 이름 글자는 그릇과 같이 밀려 들어오지 않고 제자리에서 내용만 바뀐다(성민님 12-15)
+  x.save();x.translate(-(g.off||0),0);
   if(g.state!=='menu'&&g.state!=='over'){
     const fever=g.fire>0,gw=280*S,gh=Math.max(22*S,22),gx=cx-gw/2,gy=by+17*S;
     let k=fever?1:(g.streak||0)/5;
@@ -359,6 +362,7 @@ function bowl(cx,by){
     x.textBaseline='alphabetic';
   }
   if(g.state!=='over'){x.textAlign='center';x.fillStyle='#fff6e2';x.font=`700 ${Math.max(15,17*S)}px "IBM Plex Sans KR","Malgun Gothic",sans-serif`;x.textBaseline='middle';x.fillText(B.name+', '+B.tip,cx,H<=420?by+17*S+Math.max(22*S,22)+14:by+54*S);x.textBaseline='alphabetic'}
+  x.restore();
   return sy;
 }
 function ladle(cx,top,sy,on){
@@ -392,7 +396,7 @@ function steam(cx,sy){
 function draw(){
   const ty=H*.5+95*S-(H<=420?16:0),cx=W/2,by=ty+64*S,sh=fx.shake>0?fx.shake*22*S:0;
   x.save();x.translate((Math.random()-.5)*sh,(Math.random()-.5)*sh);wall(ty);
-  const off=g.slide*g.slide*W*.8-(g.leave||0)**2*W*.8;
+  const off=g.slide*g.slide*W*.8-(g.leave||0)**2*W*.8;g.off=off;
   x.save();x.translate(off,0);const sy=bowl(cx,by);steam(cx,sy);x.restore();
   fx.cx=cx+off;fx.sy=sy;
   ladle(cx,by-278*S,sy,g.state==='pour');
