@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-iOJVTD2xBK8veGkXAfoCYXr8BP700KUOxF0jiWCY1Rk='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-4kTIQoM1Vi+wKDP1q6rhEVZiPETselWHzuSqXTuCP/Y='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>딱 한 국자</title>
 <meta name="description" content="누르고 있으면 국물이 나오고, 떼면 멈춥니다. 흰 띠에 딱 맞추는 한 손 타이밍 게임.">
@@ -28,10 +28,17 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 .hud div:last-child{text-align:right}
 /* 남은 그릇: 새 안 1 그림(design-065). 칸 44x32*S, 간격 6*S. 빈 칸은 입구에 크림 타원을 깔아 짙은 판 위에서도 보이게 */
 #hearts{display:flex;gap:calc(6px*var(--s,1));justify-content:flex-end;align-items:center}
-#hearts i{position:relative;width:calc(44px*var(--s,1));height:calc(32px*var(--s,1));background:url(art/hp-full.png) center/contain no-repeat}
-#hearts i.off{background:none}
-#hearts i.off::before{content:'';position:absolute;z-index:1;left:5%;right:5%;top:3%;height:38%;border-radius:50%;border:max(2px,calc(2px*var(--s,1))) solid #fff6e2;opacity:.75}
-#hearts i.off::after{content:'';position:absolute;inset:0;background:url(art/hp-empty.png) center/contain no-repeat;opacity:.85}
+/* 그림을 못 불러오면 예전 코드 그릇(.img가 없을 때) */
+#hearts i{position:relative;width:calc(24px*var(--s,1));height:calc(13px*var(--s,1));margin:calc(9px*var(--s,1)) calc(10px*var(--s,1)) 0;border-radius:2px 2px 12px 12px;background:#6b4636;box-shadow:inset 0 3px 0 #fff1cf}
+#hearts i::after{content:'';position:absolute;left:33%;bottom:-3px;width:33%;height:3px;border-radius:2px;background:#4a2f24}
+#hearts i.off{background:none;box-shadow:none;border:2px solid #ffffff66;border-top:0}
+#hearts i.off::after{background:#ffffff66}
+/* 새 안 1 그릇 그림: hp-full·hp-empty 둘 다 불러온 뒤에만 */
+#hearts.img i{width:calc(44px*var(--s,1));height:calc(32px*var(--s,1));margin:0;border:0;border-radius:0;box-shadow:none;background:url(art/hp-full.png) center/contain no-repeat}
+#hearts.img i::after{left:0;bottom:0;width:auto;height:auto;border-radius:0}
+#hearts.img i.off{background:none}
+#hearts.img i.off::before{content:'';position:absolute;z-index:1;left:5%;right:5%;top:3%;height:38%;border-radius:50%;border:max(2px,calc(2px*var(--s,1))) solid #fff6e2;opacity:.75}
+#hearts.img i.off::after{content:'';position:absolute;inset:0;background:url(art/hp-empty.png) center/contain no-repeat;opacity:.85}
 #say{position:fixed;left:0;right:0;top:15%;text-align:center;font:400 clamp(26px,6vmin,46px)/1.1 "Gasoek One","Malgun Gothic",sans-serif;pointer-events:none;opacity:0;transition:opacity .15s}
 #say.on{opacity:1}
 #panel{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:#0c231ed9;padding:20px}
@@ -281,6 +288,9 @@ function wall(ty){
 // 새 안 1 소품 그림(ChatGPT 생성, 법무 law-018 허락, 원본 ladle-roblox/store/elements/pick-1). 못 불러오면 예전 코드 그림
 const ART={};for(const n of ['ladle-wood','arrow-left','arrow-right','flame-1','flame-2','flame-3','flame-4','scallion-1','scallion-2','scallion-3','meat']){const i=new Image();i.src='art/'+n+'.png';ART[n]=i}
 const art=n=>{const i=ART[n];return i&&i.complete&&i.naturalWidth>0?i:null};
+// 여러 장을 같이 쓰는 소품은 전부 불러온 뒤에만 그림으로(하나라도 덜 오면 코드 그림)
+const arts=(...n)=>n.every(k=>art(k));
+{let k=0;for(const n of ['hp-full','hp-empty']){const i=new Image();i.onload=()=>{if(++k===2)$('hearts').classList.add('img')};i.src='art/'+n+'.png'}}
 // 화살표 뒤 짙은 밤색 그림자(같은 그림을 검게): 한 번만 만들어 둔다
 const SIL={};function sil(n){const i=art(n);if(!i)return null;if(!SIL[n]){const c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;const q=c.getContext('2d');q.drawImage(i,0,0);q.globalCompositeOperation='source-in';q.fillStyle='#3a2410';q.fillRect(0,0,c.width,c.height);SIL[n]=c}return SIL[n]}
 // 고기 그림은 세 점 묶음: 위·오른쪽 두 점만 잘라 쓴다(design-065)
@@ -292,7 +302,7 @@ function bowl(cx,by){
   // 불맛 동안 불꽃: 그릇 뒤에서 그릇 폭만큼 퍼져 바깥쪽이 그릇 옆을 타고 오른다. 국물을 가리지 않는다(로블록스판과 같음)
   const lit=g.fire>0&&g.state!=='menu'&&g.state!=='over';
   // 불맛 불꽃 그림: 그릇 몸통 양옆 바깥에 2개씩(안쪽 큰 것 높이 0.22, 바깥 작은 것 0.16), 아래 끝은 그릇 바닥선, 0.12초마다 바꿔 일렁임(design-065 2차)
-  if(lit&&art('flame-1')){const topW=2*(half(1)+17*S),kk=.8+.2*Math.max(0,Math.min(1,g.fire/FEVER_SEC)),fr=Math.floor(t/.12);
+  if(lit&&arts('flame-1','flame-2','flame-3','flame-4')){const topW=2*(half(1)+17*S),kk=.8+.2*Math.max(0,Math.min(1,g.fire/FEVER_SEC)),fr=Math.floor(t/.12);
     for(const s of [-1,1])for(const [hk,j] of [[.16,1],[.22,0]]){const im=art('flame-'+(1+(fr+j+(s>0?2:0))%4)),fh=h*hk*kk,fwd=fh*im.naturalWidth/im.naturalHeight,inner=cx+s*(topW/2+10*S),fxx=j?inner+s*(h*.22*.75*.7):inner;x.drawImage(im,fxx-fwd/2,by-fh,fwd,fh)}}
   else if(lit)for(let i=1;i<=9;i++){const fx0=cx+(i-5)*(B.half(0)*S+36*S)/4,side=Math.abs(i-5)/4,h=(30+56*side)*S*(.75+.25*Math.sin(t*11+i*1.9)),w=24*S,base=by-16*S+20*S;
     x.fillStyle=i%2?'#ff8a2f':'#ff5a1f';x.beginPath();x.roundRect(fx0-w/2,base-h,w,h,w/2);x.fill();x.fillStyle='#ffd36a';x.beginPath();x.roundRect(fx0-w/4,base-h*.55,w/2,h*.55,w/4);x.fill()}
@@ -311,7 +321,7 @@ function bowl(cx,by){
   if(B.name==='놋그릇'){for(const f of [.25,.5,.75]){const tx=cx+half(f)-24*S,ty2=y(f)-1.5*S;x.fillStyle='#5a3d10';x.fillRect(tx,ty2,20*S,3*S);x.strokeStyle='#fff1cf';x.lineWidth=Math.max(1,S);x.strokeRect(tx,ty2,20*S,3*S)}}
   // 고기와 파
   const sy=y(L),bob=Math.sin(t*3)*2*S,k=Math.min(1,half(L)/(92*S));
-  if(art('meat')&&art('scallion-1')){
+  if(arts('meat','scallion-1','scallion-2','scallion-3')){
     // 파 4개 + 고기 2점, 서로 떨어지게 고르게(파 ±0.62·±0.13, 고기 ±0.38). 가로는 국물 면 반폭의 비율이라 좁은 그릇에서도 벽 안(design-065)
     const topW=half(1)*2,hl=half(L),m=art('meat');
     [[-.38,0],[.38,1]].forEach(([r,j],n)=>{const [sx0,sy0,sw,sh0]=MEAT[j],w=.17*topW,hh=w*sh0/sw;x.drawImage(m,sx0,sy0,sw,sh0,cx+r*hl-w/2,sy-2*S+bob*(n?1:-1)-hh/2,w,hh)});
