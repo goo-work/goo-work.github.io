@@ -1,6 +1,12 @@
 /* tools/posts.mjs가 만든 파일. 직접 고치지 말고 posts/*.md를 고친 뒤 다시 만든다. */
 window.POSTS = [
  {
+  "slug": "ladle-troubleshooting",
+  "title": "딱 한 국자 만들며 막힌 일곱 가지",
+  "date": "2026-12-14",
+  "description": "로블록스 게임을 혼자 다듬으며 만난 문제와 푼 방법. 에러 문구를 그대로 믿으면 안 되는 이유부터."
+ },
+ {
   "slug": "realtime-spam",
   "title": "실시간 방 하나를 지키는 법: 도배와 연결 폭탄 막기",
   "date": "2026-12-10",
