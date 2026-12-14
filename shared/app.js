@@ -41,7 +41,7 @@ function action(g) {
   if (g.kind !== 'pc') return `<a class="btn" href="${esc(url)}" target="_blank" rel="noopener">${goWord(g)}</a>`;
   return `<a class="btn" href="${esc(url)}" rel="noopener">${goWord(g)}${g.size ? ` <small>${esc(g.size)}</small>` : ''}</a>`;
 }
-const art = g => `<picture><source media="(max-width:760px)" srcset="${esc(g.tall || g.wide)}"><img src="${esc(g.wide)}" alt=""></picture>`;
+const art = g => `<picture><source media="(max-width:760px) and (orientation:portrait)" srcset="${esc(g.tall || g.wide)}"><img src="${esc(g.wide)}" alt=""></picture>`;
 const state = g => `<span class="state${safe(g.url) ? ' live' : ''}">${esc(g.state)}</span>`;
 
 function drawRail(cur, page) {
