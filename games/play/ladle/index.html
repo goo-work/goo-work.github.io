@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8Rzv4nK8o7aSGbVjQoxokMTjijZvNNUpB7SW406962o='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-dk31ULbaX1eDJjeyjvOr+sexEq5m9UU9QjP1ncNnJFc='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>딱 한 국자</title>
 <meta name="description" content="누르고 있으면 국물이 나오고, 떼면 멈춥니다. 흰 띠에 딱 맞추는 한 손 타이밍 게임.">
@@ -26,11 +26,12 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 .hud span{font-size:14px}
 .hud>div{background:#0c231eb3;border-radius:12px;padding:8px 12px}
 .hud div:last-child{text-align:right}
-#hearts{display:flex;gap:6px;justify-content:flex-end;height:34px;align-items:center}
-#hearts i{position:relative;width:24px;height:13px;margin-top:9px;border-radius:2px 2px 12px 12px;background:#6b4636;box-shadow:inset 0 3px 0 #fff1cf}
-#hearts i::after{content:'';position:absolute;left:8px;bottom:-3px;width:8px;height:3px;border-radius:2px;background:#4a2f24}
-#hearts i.off{background:none;box-shadow:none;border:2px solid #ffffff66;border-top:0}
-#hearts i.off::after{background:#ffffff66}
+/* 남은 그릇: 새 안 1 그림(design-065). 칸 44x32*S, 간격 6*S. 빈 칸은 입구에 크림 타원을 깔아 짙은 판 위에서도 보이게 */
+#hearts{display:flex;gap:calc(6px*var(--s,1));justify-content:flex-end;align-items:center}
+#hearts i{position:relative;width:calc(44px*var(--s,1));height:calc(32px*var(--s,1));background:url(art/hp-full.png) center/contain no-repeat}
+#hearts i.off{background:none}
+#hearts i.off::before{content:'';position:absolute;z-index:1;left:5%;right:5%;top:3%;height:38%;border-radius:50%;border:max(2px,calc(2px*var(--s,1))) solid #fff6e2;opacity:.75}
+#hearts i.off::after{content:'';position:absolute;inset:0;background:url(art/hp-empty.png) center/contain no-repeat;opacity:.85}
 #say{position:fixed;left:0;right:0;top:15%;text-align:center;font:400 clamp(26px,6vmin,46px)/1.1 "Gasoek One","Malgun Gothic",sans-serif;pointer-events:none;opacity:0;transition:opacity .15s}
 #say.on{opacity:1}
 #panel{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:#0c231ed9;padding:20px}
@@ -164,7 +165,7 @@ let parts=[],fx={shake:0,cx:0,sy:0,band:0};
 function burst(n,o){for(let i=0;i<n;i++)parts.push(Object.assign({x:fx.cx,y:fx.sy,vx:(Math.random()-.5)*260,vy:-80-Math.random()*220,life:.7+Math.random()*.4,r:2+Math.random()*3,col:'#fffaf0',g:700},o&&o(i)))}
 function floatText(txt,col){parts.push({x:fx.cx,y:fx.band,vx:0,vy:-90,life:1.1,txt,col,g:0})}
 function bump(){const e=$('score');e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}
-function size(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;x.setTransform(d,0,0,d,0,0);S=Math.min(W/420,H/560)}
+function size(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;x.setTransform(d,0,0,d,0,0);S=Math.min(W/420,H/560);document.documentElement.style.setProperty('--s',Math.max(.6,Math.min(1.3,S)).toFixed(3))}
 addEventListener('resize',size);size();
 
 function hud(){
@@ -277,12 +278,23 @@ function wall(ty){
   x.fillStyle='#8d5033';x.fillRect(0,ty,W,H-ty);x.fillStyle='#b87046';x.fillRect(0,ty,W,20*S);
   x.fillStyle='#7c442b';for(let i=0;i<5;i++)x.fillRect(0,ty+(44+i*38)*S,W,3*S);
 }
+// 새 안 1 소품 그림(ChatGPT 생성, 법무 law-018 허락, 원본 ladle-roblox/store/elements/pick-1). 못 불러오면 예전 코드 그림
+const ART={};for(const n of ['ladle-wood','arrow-left','arrow-right','flame-1','flame-2','flame-3','flame-4','scallion-1','scallion-2','scallion-3','meat']){const i=new Image();i.src='art/'+n+'.png';ART[n]=i}
+const art=n=>{const i=ART[n];return i&&i.complete&&i.naturalWidth>0?i:null};
+// 화살표 뒤 짙은 밤색 그림자(같은 그림을 검게): 한 번만 만들어 둔다
+const SIL={};function sil(n){const i=art(n);if(!i)return null;if(!SIL[n]){const c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;const q=c.getContext('2d');q.drawImage(i,0,0);q.globalCompositeOperation='source-in';q.fillStyle='#3a2410';q.fillRect(0,0,c.width,c.height);SIL[n]=c}return SIL[n]}
+// 고기 그림은 세 점 묶음: 위·오른쪽 두 점만 잘라 쓴다(design-065)
+const MEAT=[[52,0,162,80],[185,57,179,104]];
 function bowl(cx,by){
   const h=190*S,half=f=>B.half(Math.min(1,f))*S,y=f=>by-16*S-f*(h-16*S);
   const shape=(f0,f1,pad)=>{x.beginPath();for(let i=0;i<=12;i++){const f=f0+(f1-f0)*i/12;x.lineTo(cx-half(f)-pad,y(f))}for(let i=12;i>=0;i--){const f=f0+(f1-f0)*i/12;x.lineTo(cx+half(f)+pad,y(f))}x.closePath()};
   x.fillStyle='#5f331f';x.beginPath();x.ellipse(cx+14*S,by+6*S,150*S,17*S,0,0,7);x.fill();
   // 불맛 동안 불꽃: 그릇 뒤에서 그릇 폭만큼 퍼져 바깥쪽이 그릇 옆을 타고 오른다. 국물을 가리지 않는다(로블록스판과 같음)
-  if(g.fire>0&&g.state!=='menu'&&g.state!=='over')for(let i=1;i<=9;i++){const fx0=cx+(i-5)*(B.half(0)*S+36*S)/4,side=Math.abs(i-5)/4,h=(30+56*side)*S*(.75+.25*Math.sin(t*11+i*1.9)),w=24*S,base=by-16*S+20*S;
+  const lit=g.fire>0&&g.state!=='menu'&&g.state!=='over';
+  // 불맛 불꽃 그림 3개: 굽 뒤에서 양옆으로 삐져나오게, 0.12초마다 바꿔 일렁임(design-065). 아래 끝은 굽 바닥선 위
+  if(lit&&art('flame-1')){const fw2=B.fw*2*S,kk=.8+.2*Math.max(0,Math.min(1,g.fire/FEVER_SEC)),fr=Math.floor(t/.12);
+    for(const [dx,hk,j] of [[-1,.17,0],[1,.17,2],[0,.22,1]]){const im=art('flame-'+(1+(fr+j)%4)),fh=h*hk*kk,fwd=fh*im.naturalWidth/im.naturalHeight;x.drawImage(im,cx+dx*(fw2/2+fw2*.35*.5)-fwd/2,by-fh,fwd,fh)}}
+  else if(lit)for(let i=1;i<=9;i++){const fx0=cx+(i-5)*(B.half(0)*S+36*S)/4,side=Math.abs(i-5)/4,h=(30+56*side)*S*(.75+.25*Math.sin(t*11+i*1.9)),w=24*S,base=by-16*S+20*S;
     x.fillStyle=i%2?'#ff8a2f':'#ff5a1f';x.beginPath();x.roundRect(fx0-w/2,base-h,w,h,w/2);x.fill();x.fillStyle='#ffd36a';x.beginPath();x.roundRect(fx0-w/4,base-h*.55,w/2,h*.55,w/4);x.fill()}
   box(cx-B.fw*S,by-22*S,B.fw*2*S,24*S,10*S,B.foot);
   // 놋그릇 비커 주둥이: 45도 마름모를 그릇 몸통 뒤에 그려 바깥 꼭짓점만 나오게(design-058 수정, 로블록스판과 같음). 그림만
@@ -299,8 +311,14 @@ function bowl(cx,by){
   if(B.name==='놋그릇'){for(const f of [.25,.5,.75]){const tx=cx+half(f)-24*S,ty2=y(f)-1.5*S;x.fillStyle='#5a3d10';x.fillRect(tx,ty2,20*S,3*S);x.strokeStyle='#fff1cf';x.lineWidth=Math.max(1,S);x.strokeRect(tx,ty2,20*S,3*S)}}
   // 고기와 파
   const sy=y(L),bob=Math.sin(t*3)*2*S,k=Math.min(1,half(L)/(92*S));
+  if(art('meat')&&art('scallion-1')){
+    // 파 4개 + 고기 2점, 가로는 국물 면 반폭의 비율이라 좁은 그릇에서도 벽 안(design-065)
+    const topW=half(1)*2,hl=half(L),m=art('meat');
+    [[-.4,0],[.35,1]].forEach(([r,j],n)=>{const [sx0,sy0,sw,sh0]=MEAT[j],w=.17*topW,hh=w*sh0/sw;x.drawImage(m,sx0,sy0,sw,sh0,cx+r*hl-w/2,sy-2*S+bob*(n?1:-1)-hh/2,w,hh)});
+    [-.6,-.25,.15,.55].forEach((r,n)=>{const im=art('scallion-'+(1+n%3)),w=.11*topW,hh=w*im.naturalHeight/im.naturalWidth;x.drawImage(im,cx+r*hl-w/2,sy-2*S-bob*(n%2?1:-1)-hh/2,w,hh)});
+  }else{
   x.fillStyle='#b9765d';for(const d of [-44,2,46]){x.beginPath();x.ellipse(cx+d*k*S,sy+bob,25*k*S,8*S,d/300,0,7);x.fill()}
-  x.lineWidth=4*S;for(let i=0;i<9;i++){x.strokeStyle=i%2?'#5fae4c':'#9bd66d';x.beginPath();x.ellipse(cx+(i*19-76)*k*S,sy-5*S-bob*(i%2?1:-1),7*S,4*S,0,0,7);x.stroke()}
+  x.lineWidth=4*S;for(let i=0;i<9;i++){x.strokeStyle=i%2?'#5fae4c':'#9bd66d';x.beginPath();x.ellipse(cx+(i*19-76)*k*S,sy-5*S-bob*(i%2?1:-1),7*S,4*S,0,0,7);x.stroke()}}
   // 목표 띠
   {
     const a=y(g.target+g.band/2),b=y(g.target-g.band/2),w=half(g.target)+34*S;fx.band=(a+b)/2;
@@ -310,7 +328,10 @@ function bowl(cx,by){
     const fever=g.fire>0&&g.state!=='menu'&&g.state!=='over',pf=fever?1:PERFECT,m=(a+b)/2,hh=(b-a)*pf/2;
     x.fillStyle='#ffd36a8c';x.fillRect(cx-w,m-hh,w*2,hh*2);
     if(fever){x.fillStyle='#3a2410';x.fillRect(cx-w,a-2,w*2,2);x.fillRect(cx-w,b,w*2,2);x.fillStyle='#fff';x.fillRect(cx-w,a,w*2,1);x.fillRect(cx-w,b-1,w*2,1)}
-    x.fillStyle='#fff';for(const s of [-1,1]){x.beginPath();x.moveTo(cx+s*w,(a+b)/2);x.lineTo(cx+s*(w+17*S),(a+b)/2-11*S);x.lineTo(cx+s*(w+17*S),(a+b)/2+11*S);x.fill()}
+    // 금색 화살표 그림(design-065): 높이 40*S, 띠 끝에서 4*S 바깥. 띠 왼쪽엔 arrow-right(오른쪽 가리킴). 뒤에 밤색 그림자
+    if(art('arrow-left')&&art('arrow-right')){for(const s of [-1,1]){const n=s<0?'arrow-right':'arrow-left',im=art(n),ah=40*S,aw=ah*im.naturalWidth/im.naturalHeight,ax=s<0?cx-w-4*S-aw:cx+w+4*S,ay=(a+b)/2-ah/2;
+      x.globalAlpha=.6;x.drawImage(sil(n),ax+1.5*S,ay+1.5*S,aw,ah);x.globalAlpha=1;x.drawImage(im,ax,ay,aw,ah)}}
+    else{x.fillStyle='#fff';for(const s of [-1,1]){x.beginPath();x.moveTo(cx+s*w,(a+b)/2);x.lineTo(cx+s*(w+17*S),(a+b)/2-11*S);x.lineTo(cx+s*(w+17*S),(a+b)/2+11*S);x.fill()}}
   }
   // 넘침
   if(g.level>=1){x.strokeStyle='#f5e7c8';x.lineWidth=17*S;x.lineCap=x.lineJoin='round';for(const s of [-1,1]){x.beginPath();for(let f=1;f>=.3;f-=.05)x.lineTo(cx+s*(half(f)+14*S),y(f));x.stroke()}}
@@ -332,7 +353,18 @@ function bowl(cx,by){
   return sy;
 }
 function ladle(cx,top,sy,on){
-  const lx=cx+(on?0:34*S),ly=top+(on?0:-16*S);
+  const lx=cx+(on?0:34*S),ly=top+(on?0:-16*S),lim=art('ladle-wood');
+  if(lim){
+    // 국자 그림(design-065): 자리·각도 그대로, 그림 폭 = 머리 폭(88*S)/0.44, 회전 중심은 그림의 머리 가운데(0.22, 0.75)
+    const iw=88*S/.44,ih=iw*lim.naturalHeight/lim.naturalWidth,r=on?-.42:-.06,ox=26*S-.22*iw,oy=-.75*ih;
+    // 국물 줄기는 머리 왼쪽 입술(0.10, 0.72)에서
+    const px=ox+.10*iw,py=oy+.72*ih,c=Math.cos(r),s2=Math.sin(r),lipX=lx+px*c-py*s2,lipY=ly+px*s2+py*c;
+    if(on){const wob=Math.sin(t*40)*1.5*S;x.fillStyle='#f9edd2';x.beginPath();x.moveTo(lipX-6*S,lipY);x.quadraticCurveTo(lipX-4*S+wob,lipY+50*S,cx-9*S,sy);x.lineTo(cx+9*S,sy);x.quadraticCurveTo(lipX+8*S+wob,lipY+50*S,lipX+10*S,lipY+4*S);x.fill();
+      x.fillStyle='#fffaf0';x.beginPath();x.ellipse(cx,sy,(24+5*Math.sin(t*30))*S,6*S,0,0,7);x.fill()}
+    else if(g.state==='drip'){x.fillStyle='#f9edd2';x.fillRect(lipX,lipY,4*S,sy-lipY)}
+    x.save();x.translate(lx,ly);x.rotate(r);x.drawImage(lim,ox,oy,iw,ih);x.restore();
+    return;
+  }
   if(on){const wob=Math.sin(t*40)*1.5*S;x.fillStyle='#f9edd2';x.beginPath();x.moveTo(cx-13*S,ly+14*S);x.quadraticCurveTo(cx-7*S+wob,ly+60*S,cx-9*S,sy);x.lineTo(cx+9*S,sy);x.quadraticCurveTo(cx+9*S+wob,ly+60*S,cx+13*S,ly+14*S);x.fill();
     x.fillStyle='#ffffff88';x.fillRect(cx-3*S+wob,ly+20*S,3*S,sy-ly-24*S);
     x.fillStyle='#fffaf0';x.beginPath();x.ellipse(cx,sy,(24+5*Math.sin(t*30))*S,6*S,0,0,7);x.fill()}
