@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-5xsAxx47Jez5axNkuhF1zPVgk29FnGLUh8xbGSumxNQ='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-du2u+cavJyco4lUGEmvMHJ1I9SdE6MbBbaBUeS0MSH8='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>딱 한 국자</title>
 <meta name="description" content="누르고 있으면 국물이 나오고, 떼면 멈춥니다. 흰 띠에 딱 맞추는 한 손 타이밍 게임.">
@@ -35,6 +35,29 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #say.on{opacity:1}
 #panel{position:fixed;inset:0;display:grid;place-items:center;background:#0c231ed9;padding:20px}
 #panel[hidden]{display:none}
+/* 끝 화면 장부(로블록스판과 같음): 종이 한 장, 항목 줄, 합계, 최고 기록 도장 */
+.ledger{position:relative;width:min(320px,calc(100vw - 48px));margin:0 auto 20px;padding:14px 22px 16px;background:#f6e7c4;color:#3a2a1a;border-radius:6px;transform:rotate(-1.5deg);box-shadow:3px 9px 0 #000000a6;text-align:left}
+.ledger h2{margin:0;font:400 32px/1.25 "Gasoek One","Malgun Gothic",sans-serif;text-align:center}
+.ledger hr{border:0;height:3px;background:#3a2a1a;margin:3px 0 10px}
+.ledger dl{margin:0}
+.ledger .row{display:flex;justify-content:space-between;font:700 16px/30px "IBM Plex Sans KR","Malgun Gothic",sans-serif;border-bottom:1px solid #3a2a1a40}
+.ledger .sum{display:flex;justify-content:space-between;align-items:flex-end;margin-top:8px;font:700 17px/1 "IBM Plex Sans KR","Malgun Gothic",sans-serif}
+.ledger .sum b{font:400 46px/1 "Gasoek One","Malgun Gothic",sans-serif}
+.ledger .seal{position:absolute;right:-30px;top:-36px;width:92px;height:92px;border:4px solid #c8372b;border-radius:50%;color:#c8372b;font:400 20px/1.05 "Gasoek One","Malgun Gothic",sans-serif;display:grid;place-items:center;text-align:center;transform:rotate(14deg);background:#f6e7c4cc}
+.ledger .seal[hidden]{display:none}
+/* 쉬기(로블록스판과 같음): 오른쪽 위 남은 그릇 판 왼쪽 단추 + 창 */
+#pz{position:fixed;top:max(16px,env(safe-area-inset-top));width:44px;height:44px;padding:0;border-radius:50%;background:#0c231e;border:2px solid #fff6e2;display:none;place-items:center}
+#pz.on{display:grid}
+#pz::before{content:'';width:14px;height:16px;border-left:5px solid #fff6e2;border-right:5px solid #fff6e2;box-sizing:border-box}
+#pause{position:fixed;inset:0;display:grid;place-items:center;background:#0c231ea6}
+#pause[hidden]{display:none}
+#pause>div{background:#1b3d33;border-radius:12px;padding:24px 32px;width:min(400px,calc(100vw - 32px));text-align:center}
+#pause h2{margin:0 0 20px;font:700 22px/1.2 "IBM Plex Sans KR","Malgun Gothic",sans-serif}
+#pause button{display:block;width:100%;margin:0 0 14px;min-height:72px}
+#pause #pgo{background:#ffd36a}
+#pause #phome{background:#1b3d33;color:#fff6e2;border:2px solid #fff6e2}
+#pause p{margin:0;font-size:14px;color:#dfe8e3}
+.hud .lab{display:block;text-align:center;color:#ffd36a;font:700 13px/1 "IBM Plex Sans KR","Malgun Gothic",sans-serif;margin-bottom:2px}
 #panel div{max-width:400px;text-align:center}
 #panel .pt{font:400 clamp(40px,10vmin,64px)/1.05 "Gasoek One","Malgun Gothic",sans-serif;margin:0 0 12px}
 #panel p{margin:0 0 22px;font-size:17px}
@@ -59,11 +82,13 @@ button:focus-visible{outline:3px solid #fff6e2;outline-offset:3px}
 </head>
 <body>
 <canvas id="c" aria-label="뚝배기에 국물을 붓는 게임 화면"></canvas>
-<div class="hud"><div><b id="score">0</b><span id="best"></span></div><div><div id="hearts" role="img"></div><span id="combo"></span></div></div>
+<div class="hud"><div><b id="score">0</b><span id="best"></span></div><div id="hr"><span class="lab">남은 그릇</span><div id="hearts" role="img"></div><span id="combo"></span></div></div>
+<button id="pz" aria-label="잠깐 쉬기"></button>
+<div id="pause" hidden><div><h2>잠깐 쉬는 중</h2><button id="pgo">이어하기</button><button id="phome">처음 화면으로</button><p>처음 화면으로 가면 이번 판은 기록되지 않아요</p></div></div>
 <div id="say" aria-live="polite"></div>
 <h1 id="logo">딱 한 국자</h1>
 <div id="tip" aria-live="polite"></div>
-<div id="panel" hidden><div><p id="pt" class="pt">딱 한 국자</p><p id="pp"></p><button id="go">다시 하기</button></div></div>
+<div id="panel" hidden><div><div class="ledger"><h2>오늘 장부</h2><hr><dl id="rows"></dl><div class="sum"><span>합계</span><b id="sum">0</b></div><div class="seal" id="seal" hidden>최고<br>기록</div></div><button id="go">다시 하기</button></div></div>
 <button id="snd"></button>
 <script>
 {
@@ -147,6 +172,8 @@ function hud(){
   $('hearts').innerHTML=[0,1,2].map(i=>`<i class="${i<g.hearts?'':'off'}"></i>`).join('');
   $('hearts').setAttribute('aria-label','남은 그릇 '+g.hearts);
   $('combo').textContent=g.combo>1?g.combo+'번 연속 딱':'';
+  const play=['ready','pour','drip','judge'].includes(g.state);$('pz').classList.toggle('on',play&&!g.paused);
+  const r=$('hr').getBoundingClientRect();$('pz').style.left=(r.left-12-44)+'px';$('pz').style.top=(r.top+r.height/2-22)+'px';
 }
 let sayT;function say(s){$('say').textContent=s;$('say').classList.add('on');clearTimeout(sayT);sayT=setTimeout(()=>$('say').classList.remove('on'),850)}
 // 높이·목표·띠·빠르기(로블록스판 Rules.nextBowl과 같음). 처음 8그릇은 띠 그대로, 그 뒤 천천히 좁아져 가장 좁을 때 9%
@@ -180,7 +207,7 @@ function start(first){
   g.fireAt=t;
   hud();
 }
-function down(){if(g.state==='menu'){start(true);g.state='pour';return}if(g.state==='ready'&&g.slide<.25)g.state='pour'}
+function down(){if(g.paused)return;if(g.state==='menu'){start(true);g.state='pour';return}if(g.state==='ready'&&g.slide<.25)g.state='pour'}
 // 손을 떼면 그 자리가 결과(로블록스판 DRIP 0). 0.1초 이하로 짧게 누른 것은 붓기 취소: 판정 없음, 남은 그릇 그대로
 function up(){if(g.state!=='pour')return;if(g.held<=TAP){g.level=g.from;g.held=0;g.state='ready';return}judge(false)}
 // 점수는 판정 글(좋다 +N) 한 곳에만 보인다(qa S4: 같은 숫자가 두 번 보이던 것)
@@ -206,10 +233,13 @@ function over(){
   g.state='over';const rec=g.score>best;
   (rec?[392,523,659,784]:[392,330,262]).forEach((f,i)=>note(f,i*.14,.45));
   if(rec){best=g.score;try{localStorage.setItem(KEY,best)}catch{}}
-  $('pt').textContent=g.score+'점';$('pp').textContent=`국밥 ${g.served}그릇을 냈습니다. `+(g.top>1?`딱 맞추기는 최대 ${g.top}연속. `:'')+(rec?'최고 기록입니다.':`최고 기록은 ${best}점입니다.`);
+  const rows=[['국밥',g.served]];if(g.top>1)rows.push(['연속 딱',g.top]);if(!rec&&best>0)rows.push(['최고',best]);
+  $('rows').replaceChildren(...rows.map(([a,b])=>{const d=document.createElement('div');d.className='row';const l=document.createElement('span'),v=document.createElement('span');l.textContent=a;v.textContent=b;d.append(l,v);return d}));
+  $('sum').textContent=g.score;$('seal').hidden=!(rec&&g.score>0);
   $('go').textContent='다시 하기';$('panel').hidden=false;$('go').focus();hud();
 }
 function step(dt){
+  if(g.paused)return;
   t+=dt;g.slide=Math.max(0,g.slide-dt*3);
   if(g.state==='pour'){
     // 그릇이 넓은 높이에서는 차오르는 속도가 느려진다
@@ -332,15 +362,28 @@ function draw(){
     else{x.fillStyle=q.col;x.beginPath();x.arc(q.x,q.y,q.r,0,7);x.fill()}}
   x.globalAlpha=1;x.restore();
 }
-function loop(n){const dt=Math.min(.04,(n-last)/1000||0);last=n;step(dt);pourSound();draw();tip();requestAnimationFrame(loop)}
+function loop(n){const dt=Math.min(.04,(n-last)/1000||0);last=n;step(dt);pourSound();draw();tip();$('pz').classList.toggle('on',!g.paused&&['ready','pour','drip','judge'].includes(g.state));requestAnimationFrame(loop)}
 addEventListener('pointerdown',e=>{if(!e.target.closest('button'))down()});
-addEventListener('pointerup',up);addEventListener('pointercancel',up);addEventListener('blur',up);
-addEventListener('keydown',e=>{if(e.code==='KeyM'&&!e.repeat)toggle();if(e.code==='Space'&&$('panel').hidden){e.preventDefault();if(!e.repeat)down()}});
+addEventListener('pointerup',up);addEventListener('pointercancel',up);addEventListener('blur',()=>{up();pause(true)});
+addEventListener('keydown',e=>{if(e.code==='KeyM'&&!e.repeat)toggle();if(e.code==='KeyP'&&!e.repeat){pause(!g.paused);return}if(g.paused)return;if(e.code==='Space'&&$('panel').hidden){e.preventDefault();if(!e.repeat)down()}});
 addEventListener('keyup',e=>{if(e.code==='Space')up()});
 addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('visibilitychange',()=>{if(ac)(document.hidden?ac.suspend():ac.resume()).catch(()=>{})});
 $('snd').onclick=()=>{toggle();$('snd').blur()};sndLabel();
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});// 뒤로 가기로 돌아와도 새 판
+// 쉬기: 붓던 중이면 그 자리에서 손을 뗀 것으로(로블록스판과 같음). 처음 화면으로 가면 이번 판은 버린다
+function pause(on){
+  if(on&&!['ready','pour','drip','judge'].includes(g.state))return;
+  if(on)up();
+  g.paused=on;$('pause').hidden=!on;if(on)$('pgo').focus();hud();
+}
+function home(){
+  g.paused=false;$('pause').hidden=true;
+  B=BOWLS[0];shape(0);parts=[];
+  Object.assign(g,{state:'menu',score:0,served:0,hearts:3,combo:0,top:0,fire:0,streak:0,slide:0,level:.12,target:.6,band:.13,speed:.45});$('logo').classList.remove('off');hud();
+}
+$('pz').onclick=()=>pause(true);$('pgo').onclick=()=>pause(false);$('phome').onclick=home;
+addEventListener('resize',hud);
 $('go').onclick=()=>start();Object.assign(g,{level:.12,target:.6,band:.13,speed:.45});hud();requestAnimationFrame(loop);
 }
 </script>
