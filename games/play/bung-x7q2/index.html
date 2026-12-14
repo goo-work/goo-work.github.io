@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ZM+KAXDnP1ar9cl1NmBPoihUOHlS1mtoh5eFIABrAyg='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-hebF45NJeK9g96JOZtPyWx+aNeb8uSXcr54e9ODUFRI='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>붕어빵 가게</title>
@@ -429,7 +429,7 @@ function ledger(){
   P.querySelectorAll('[data-price]').forEach(b=>b.onclick=()=>{save.shop.price=+b.dataset.price;store();ledger()});
   $('go').onclick=startDay;
 }
-$('start').onclick=()=>{audio();if(save.day>1)ledger();else startDay()};
+$('start').onclick=()=>{audio();$('title').hidden=true;if(save.day>1)ledger();else startDay()};
 // 시험용: 주소 끝에 #auto를 붙이면 저절로 하루를 돈다(화면 확인용)
 if(location.hash==='#auto'){window.__bung={get run(){return run},taps:t=>taps.push(t),startDay,ledger,save,views}}
 requestAnimationFrame(frame);
