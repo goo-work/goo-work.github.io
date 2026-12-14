@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-hebF45NJeK9g96JOZtPyWx+aNeb8uSXcr54e9ODUFRI='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-U+50iwQIyQoXvAQ9lHu2ZUgUvO/j5I0cle6+ey9tL24='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>붕어빵 가게</title>
@@ -13,7 +13,7 @@
 <style>
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
-body{background:#14100e url(img/background.webp) center/cover no-repeat;color:#fff4e0;font:500 15px/1.4 "IBM Plex Sans KR","Malgun Gothic",sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+body{background:#14100e url(img/bg.webp) center/cover no-repeat;color:#fff4e0;font:500 15px/1.4 "IBM Plex Sans KR","Malgun Gothic",sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 img{-webkit-user-drag:none;user-select:none;pointer-events:none}
 #app{position:relative;margin:0 auto;width:min(100vw,480px);height:100%;display:flex;flex-direction:column;gap:8px;padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom));background:linear-gradient(#0b0807cc,#0b080766 30%,#0b080799)}
 .big{font:400 26px/1 "Gasoek One","Malgun Gothic",sans-serif}
@@ -41,12 +41,12 @@ img{-webkit-user-drag:none;user-select:none;pointer-events:none}
 .guest .wait i{display:block;height:100%;background:#9df28c;transform-origin:left}
 /* 철판과 틀 */
 #board{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
-#plate{position:relative;width:100%;aspect-ratio:1126/647;max-height:100%;background:url(img/plate.webp) center/contain no-repeat;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);padding:7% 8%;gap:2%}
+#plate{position:relative;width:100%;aspect-ratio:1126/647;max-height:100%;background:linear-gradient(#2a211c,#16110e);border-radius:16px;box-shadow:0 10px 24px #000a,inset 0 1px 0 #ffffff1a,inset 0 0 0 2px #00000080;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);padding:3%;gap:2.5%}
 .mold{position:relative;cursor:pointer}
 .mold.locked{opacity:.35;filter:grayscale(1);cursor:default}
-.mold .base{position:absolute;inset:-6%;width:112%!important;height:112%!important;width:100%;height:100%;object-fit:contain}
-.mold .pool{position:absolute;left:50%;top:48%;width:80%;transform:translate(-50%,-50%) scale(0);opacity:.95}
-.mold .fish{position:absolute;inset:6%;transition:transform .28s}
+.mold .base{position:absolute;inset:0;filter:drop-shadow(0 3px 3px #0009);width:100%;height:100%;object-fit:contain}
+.mold .pool{position:absolute;left:51%;top:50%;width:66%;transform:translate(-50%,-50%) scale(0);opacity:.95}
+.mold .fish{position:absolute;left:51%;top:50%;width:76%;aspect-ratio:1;translate:-50% -50%;transition:transform .28s}
 .mold .fish img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .mold .tag{position:absolute;right:2%;top:4%}
 .mold .bar{position:absolute;left:14%;right:14%;bottom:-2%;height:7px;border-radius:4px;background:#00000080;box-shadow:0 0 0 1px #ffffff30}
@@ -56,6 +56,7 @@ img{-webkit-user-drag:none;user-select:none;pointer-events:none}
 .mold .bar.gold .dot{background:#ffd36a;box-shadow:0 0 0 2px #3a1a0a,0 0 10px #ffd36a}
 .mold .bar.hot .dot{background:#ff5a3a}
 .pop{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%);font:400 22px/1 "Gasoek One","Malgun Gothic",sans-serif;color:#fff;text-shadow:0 2px 0 #3a1a0a,0 0 8px #000;white-space:nowrap;pointer-events:none;animation:pop .9s forwards;z-index:5}
+.guest .pop{top:62%;font-size:14px}
 .pop.gold{color:#ffd36a}.pop.bad{color:#ff8a6a}
 @keyframes pop{0%{opacity:0;transform:translate(-50%,-30%) scale(.7)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-110%)}}
 #hint{position:absolute;left:0;right:0;bottom:-4px;text-align:center;pointer-events:none}
@@ -254,7 +255,7 @@ $('snd').onclick=()=>{mute=!mute;try{localStorage.setItem(MUTE,mute?'1':'0')}cat
 const plate=$('plate'),views=[];
 for(let i=0;i<MAX_MOLDS;i++){
   const el=document.createElement('div');el.className='mold';
-  el.innerHTML='<img class="base" src="img/moldempty.webp" alt=""><img class="pool" src="img/battersplash.webp" alt=""><div class="fish"><img src="img/fishbatter.webp" alt=""><img src="img/fishgolden.webp" alt=""><img src="img/fishburnt.webp" alt=""></div><span class="tag"></span><div class="bar"><i class="zone"></i><i class="mid"></i><i class="dot"></i></div>';
+  el.innerHTML='<img class="base" src="img/mold.webp" alt=""><img class="pool" src="img/battersplash.webp" alt=""><div class="fish"><img src="img/fishbatter.webp" alt=""><img src="img/fishgolden.webp" alt=""><img src="img/fishburnt.webp" alt=""></div><span class="tag"></span><div class="bar"><i class="zone"></i><i class="mid"></i><i class="dot"></i></div>';
   plate.appendChild(el);
   const imgs=el.querySelectorAll('.fish img');
   views.push({el,pool:el.querySelector('.pool'),fish:el.querySelector('.fish'),bat:imgs[0],gold:imgs[1],burn:imgs[2],tag:el.querySelector('.tag'),bar:el.querySelector('.bar'),zone:el.querySelector('.zone'),mid:el.querySelector('.mid'),dot:el.querySelector('.dot'),fill:0,side:0});
