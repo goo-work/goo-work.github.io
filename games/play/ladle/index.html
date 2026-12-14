@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-oUuLl/y+gSjAug01sRU5Ojif22gED7pBflP7lnd2X58='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/mjBQiEJ7u55ydVwkarbkPNfRp6tC9oda9YU/iAR5hY='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>딱 한 국자</title>
 <meta name="description" content="누르고 있으면 국물이 나오고, 떼면 멈춥니다. 흰 띠에 딱 맞추는 한 손 타이밍 게임.">
@@ -42,7 +42,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #logo.off{opacity:0;transform:translateY(-20px)}
 #tip{position:fixed;left:16px;right:16px;bottom:max(84px,calc(env(safe-area-inset-bottom) + 76px));text-align:center;font-size:clamp(17px,2.6vmin,21px);font-weight:700;pointer-events:none;transition:opacity .2s}
 #tip span{display:inline-block;padding:4px 8px;text-shadow:0 0 3px #0c231e,0 0 3px #0c231e,0 2px 6px #0c231e}
-#tip span.press::before{content:"";display:inline-block;width:16px;height:21px;margin-right:9px;vertical-align:-4px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 21'%3E%3Cg fill='%23fff6e2' stroke='%230c231e' stroke-width='1.6'%3E%3Crect x='5' y='1' width='6' height='13' rx='3'/%3E%3Crect x='1' y='8' width='14' height='12' rx='5'/%3E%3C/g%3E%3Crect x='6' y='7' width='4' height='3' fill='%23fff6e2'/%3E%3C/svg%3E") no-repeat}
+#tip span.press::before{content:"";display:inline-block;width:1.5em;height:1.85em;margin-right:.45em;vertical-align:-.55em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-1 -1 20 24'%3E%3Cg fill='%23fff6e2' stroke='%230c231e' stroke-width='1.5' stroke-linejoin='round'%3E%3Crect x='6' y='0' width='5' height='13' rx='2'/%3E%3Crect x='10' y='7' width='4' height='6' rx='2'/%3E%3Crect x='13' y='8' width='4' height='6' rx='2'/%3E%3Crect x='1' y='10' width='5' height='7' rx='2'/%3E%3Crect x='3' y='10' width='13' height='12' rx='3'/%3E%3C/g%3E%3C/svg%3E") no-repeat center/contain}
 #tip.pulse span{animation:pulse 1.4s infinite}
 @keyframes pulse{50%{transform:scale(1.06)}}
 #tip:empty,#tip.hide{opacity:0}
@@ -144,7 +144,7 @@ function hud(){
   $('score').textContent=g.score;$('best').textContent='최고 '+best;
   $('hearts').innerHTML=[0,1,2].map(i=>`<i class="${i<g.hearts?'':'off'}"></i>`).join('');
   $('hearts').setAttribute('aria-label','남은 그릇 '+g.hearts);
-  $('combo').textContent=g.fire>0?'불맛 ×2':g.combo>1?g.combo+'번 연속 딱':'';
+  $('combo').textContent=g.combo>1?g.combo+'번 연속 딱':'';
 }
 let sayT;function say(s){$('say').textContent=s;$('say').classList.add('on');clearTimeout(sayT);sayT=setTimeout(()=>$('say').classList.remove('on'),850)}
 // 높이·목표·띠·빠르기(로블록스판 Rules.nextBowl과 같음). 처음 8그릇은 띠 그대로, 그 뒤 천천히 좁아져 가장 좁을 때 9%
@@ -175,6 +175,7 @@ function start(first){
   // 첫 판은 화면에 있던 뚝배기로 바로 시작한다
   if(first){B=BOWLS[0];g.seen=[B];shape(0);g.slide=0}else next();
   if(TEST.fire)g.fire=FEVER_SEC;
+  g.fireAt=t;
   hud();
 }
 function down(){if(g.state==='menu'){start(true);g.state='pour';return}if(g.state==='ready'&&g.slide<.25)g.state='pour'}
@@ -184,6 +185,7 @@ function up(){if(g.state!=='pour')return;if(g.held<=TAP){g.level=g.from;g.held=0
 function judge(over){
   const off=Math.abs(g.level-g.target),half=g.band/2,fever=g.fire>0;g.state='judge';g.wait=.9;g.good=false;
   if(fever)g.fire=Math.max(0,g.fire-(g.held+BOWL_GAP));
+  g.fireAt=t;
   const inBand=!over&&off<=half;
   if(!over&&(off<=half*PERFECT||(fever&&inBand))){
     g.combo++;g.top=Math.max(g.top||0,g.combo);g.served++;let p=B.pts+Math.min(g.combo,5);
@@ -280,7 +282,21 @@ function bowl(cx,by){
   }
   // 넘침
   if(g.level>=1){x.strokeStyle='#f5e7c8';x.lineWidth=17*S;x.lineCap=x.lineJoin='round';for(const s of [-1,1]){x.beginPath();for(let f=1;f>=.3;f-=.05)x.lineTo(cx+s*(half(f)+14*S),y(f));x.stroke()}}
-  {x.textAlign='center';x.fillStyle='#fff6e2';x.font=`700 ${Math.max(15,17*S)}px "IBM Plex Sans KR","Malgun Gothic",sans-serif`;x.fillText(B.name+', '+B.tip,cx,by+54*S)}
+  // 불맛 게이지(로블록스판과 같음): 그릇 바로 아래 짙은 판. 평소엔 '불맛'과 5칸(딱 5연속까지), 불맛 중엔 '불맛 ×2'와 남은 시간
+  if(g.state!=='menu'&&g.state!=='over'){
+    const fever=g.fire>0,gw=280*S,gh=22*S,gx=cx-gw/2,gy=by+17*S;
+    let k=fever?1:(g.streak||0)/5;
+    if(fever){let left=g.fire-Math.min(BOWL_GAP,t-(g.fireAt||t));if(g.state==='pour')left=g.fire-BOWL_GAP-g.held;k=Math.max(0,Math.min(1,left/FEVER_SEC))}
+    box(gx,gy,gw,gh,gh/2,'#10211de0');
+    if(fever){x.strokeStyle='#ff8a3d';x.lineWidth=2;x.beginPath();x.roundRect(gx,gy,gw,gh,gh/2);x.stroke()}
+    x.textAlign='left';x.textBaseline='middle';x.fillStyle=fever?'#ff8a3d':'#ffd36a';x.font=`400 ${Math.round(fever?Math.max(16,18*S):Math.max(13,14*S))}px "Gasoek One","Malgun Gothic",sans-serif`;
+    const lab=fever?'불맛 ×2':'불맛';x.fillText(lab,gx+10*S,gy+gh/2+1);
+    const bx=gx+10*S+x.measureText(lab).width+8*S,bw=gx+gw-12*S-bx;
+    box(bx,gy+gh/2-5*S,bw,10*S,5*S,'#4a5f57');if(k>0)box(bx,gy+gh/2-5*S,bw*k,10*S,5*S,fever?'#ff8a3d':'#ffd36a');
+    if(!fever){x.fillStyle='#10211d';for(let i=1;i<5;i++)x.fillRect(bx+bw*i/5-1,gy+gh/2-5*S,2,10*S)}
+    x.textBaseline='alphabetic';
+  }
+  {x.textAlign='center';x.fillStyle='#fff6e2';x.font=`700 ${Math.max(15,17*S)}px "IBM Plex Sans KR","Malgun Gothic",sans-serif`;x.textBaseline='middle';x.fillText(B.name+', '+B.tip,cx,by+54*S);x.textBaseline='alphabetic'}
   return sy;
 }
 function ladle(cx,top,sy,on){
