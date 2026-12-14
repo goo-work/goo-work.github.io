@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-s0afe/J1MH3qAFQnAbMeOiIeLO/Uq5E42zGq5tZMyMw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-m5w/oVNYrr9QbDzSCSzPeeVBMYxVPzvldqlwOexGpJQ='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>딱 한 국자</title>
 <meta name="description" content="누르고 있으면 국물이 나오고, 떼면 멈춥니다. 흰 띠에 딱 맞추는 한 손 타이밍 게임.">
@@ -49,7 +49,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 /* 넓은 화면에서는 그릇 이름 글자 아래로 내린다 */
 @media(min-width:700px){#tip{bottom:max(18px,env(safe-area-inset-bottom))}}
 /* 가로로 누운 폰(높이 420 이하): 그릇 이름과 안내가 겹치지 않게 안내를 바닥에 붙이고, 제목은 국자 손잡이를 피해 작고 위로 */
-@media(max-height:420px){#tip{bottom:max(2px,env(safe-area-inset-bottom))}#tip span{padding:2px 8px}#logo{top:5%;font-size:clamp(34px,10vmin,44px)}}
+@media(max-height:420px){#tip{bottom:max(2px,env(safe-area-inset-bottom))}#tip span{padding:2px 8px}#logo{top:7%;font-size:clamp(30px,9vmin,40px)}#say{top:3%}}
 button{font:700 18px/1 "IBM Plex Sans KR","Malgun Gothic",sans-serif;color:#24100a;background:#ff7a4f;border:0;border-radius:8px;padding:17px 34px;cursor:pointer}
 button:hover{background:#ff9370}
 #snd{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));padding:14px 16px;font-size:15px;color:#fff6e2;background:#0c231ee6}
@@ -286,19 +286,19 @@ function bowl(cx,by){
   if(g.level>=1){x.strokeStyle='#f5e7c8';x.lineWidth=17*S;x.lineCap=x.lineJoin='round';for(const s of [-1,1]){x.beginPath();for(let f=1;f>=.3;f-=.05)x.lineTo(cx+s*(half(f)+14*S),y(f));x.stroke()}}
   // 불맛 게이지(로블록스판과 같음): 그릇 바로 아래 짙은 판. 평소엔 '불맛'과 5칸(딱 5연속까지), 불맛 중엔 '불맛 ×2'와 남은 시간
   if(g.state!=='menu'&&g.state!=='over'){
-    const fever=g.fire>0,gw=280*S,gh=22*S,gx=cx-gw/2,gy=by+17*S;
+    const fever=g.fire>0,gw=280*S,gh=Math.max(22*S,22),gx=cx-gw/2,gy=by+17*S;
     let k=fever?1:(g.streak||0)/5;
     if(fever){let left=g.fire-Math.min(BOWL_GAP,t-(g.fireAt||t));if(g.state==='pour')left=g.fire-BOWL_GAP-g.held;k=Math.max(0,Math.min(1,left/FEVER_SEC))}
     box(gx,gy,gw,gh,gh/2,'#10211de0');
     if(fever){x.strokeStyle='#ff8a3d';x.lineWidth=2;x.beginPath();x.roundRect(gx,gy,gw,gh,gh/2);x.stroke()}
-    x.textAlign='left';x.textBaseline='middle';x.fillStyle=fever?'#ff8a3d':'#ffd36a';x.font=`400 ${Math.round(fever?Math.max(16,18*S):Math.max(13,14*S))}px "Gasoek One","Malgun Gothic",sans-serif`;
-    const lab=fever?'불맛 ×2':'불맛';x.fillText(lab,gx+10*S,gy+gh/2+1);
-    const bx=gx+10*S+x.measureText(lab).width+8*S,bw=gx+gw-12*S-bx;
+    x.textAlign='left';x.textBaseline='middle';x.fillStyle=fever?'#ff8a3d':'#ffd36a';x.font=`400 ${Math.round(fever?Math.max(16,18*S):Math.max(14,14*S))}px "Gasoek One","Malgun Gothic",sans-serif`;
+    const lab=fever?'불맛 ×2':'불맛';x.fillText(lab,gx+Math.max(10*S,8),gy+gh/2+1);
+    const bx=gx+Math.max(10*S,8)+x.measureText(lab).width+8*S,bw=gx+gw-12*S-bx;
     box(bx,gy+gh/2-5*S,bw,10*S,5*S,'#4a5f57');if(k>0)box(bx,gy+gh/2-5*S,bw*k,10*S,5*S,fever?'#ff8a3d':'#ffd36a');
     if(!fever){x.fillStyle='#10211d';for(let i=1;i<5;i++)x.fillRect(bx+bw*i/5-1,gy+gh/2-5*S,2,10*S)}
     x.textBaseline='alphabetic';
   }
-  {x.textAlign='center';x.fillStyle='#fff6e2';x.font=`700 ${Math.max(15,17*S)}px "IBM Plex Sans KR","Malgun Gothic",sans-serif`;x.textBaseline='middle';x.fillText(B.name+', '+B.tip,cx,H<=420?by+39*S+12:by+54*S);x.textBaseline='alphabetic'}
+  {x.textAlign='center';x.fillStyle='#fff6e2';x.font=`700 ${Math.max(15,17*S)}px "IBM Plex Sans KR","Malgun Gothic",sans-serif`;x.textBaseline='middle';x.fillText(B.name+', '+B.tip,cx,H<=420?by+17*S+Math.max(22*S,22)+14:by+54*S);x.textBaseline='alphabetic'}
   return sy;
 }
 function ladle(cx,top,sy,on){
