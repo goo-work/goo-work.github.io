@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-4kTIQoM1Vi+wKDP1q6rhEVZiPETselWHzuSqXTuCP/Y='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-yATRZJEe2zjqqMUx95PcECGUx6Sk1Ufx/B69wyZplqs='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>딱 한 국자</title>
 <meta name="description" content="누르고 있으면 국물이 나오고, 떼면 멈춥니다. 흰 띠에 딱 맞추는 한 손 타이밍 게임.">
@@ -317,8 +317,7 @@ function bowl(cx,by){
   x.save();shape(0,L,0);x.clip();
   x.fillStyle='#fffdf2';for(let i=0;i<24;i++){x.beginPath();x.ellipse(cx+((i*47)%150-75)*S,by-(24+(i*13)%22)*S,9*S,5*S,i,0,7);x.fill()}
   x.fillStyle='#e6cfa1';x.fillRect(cx+50*S,y(1),100*S,h);x.restore();
-  // 놋그릇 비커 눈금: 오른쪽 안쪽 벽 25·50·75%, 국물 위에도 보이게(design-058)
-  if(B.name==='놋그릇'){for(const f of [.25,.5,.75]){const tx=cx+half(f)-24*S,ty2=y(f)-1.5*S;x.fillStyle='#5a3d10';x.fillRect(tx,ty2,20*S,3*S);x.strokeStyle='#fff1cf';x.lineWidth=Math.max(1,S);x.strokeRect(tx,ty2,20*S,3*S)}}
+  // 놋그릇 눈금선은 뺐다(2026-12-15 성민님)
   // 고기와 파
   const sy=y(L),bob=Math.sin(t*3)*2*S,k=Math.min(1,half(L)/(92*S));
   if(arts('meat','scallion-1','scallion-2','scallion-3')){
